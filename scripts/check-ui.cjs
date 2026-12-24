@@ -28,7 +28,7 @@ function makeEnv(mobile,privateEnabled=false){
 (async()=>{
  for(const mobile of [false,true]){
  const e=makeEnv(mobile),$=e.$;await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.match($("#result-count").textContent,/581 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
+ assert.match($("#result-count").textContent,/592 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
  e.input("#search","metamorfosis");assert.equal($("#result-count").textContent,"1 libro");assert.match($("#books").innerHTML,/Breve/);
  e.change("#length","long");assert.equal($("#result-count").textContent,"0 libros");
  e.change("#length","short");assert.equal($("#result-count").textContent,"1 libro");

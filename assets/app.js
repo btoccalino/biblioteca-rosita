@@ -216,7 +216,7 @@
   $("#filter-toggle").addEventListener("click",()=>{const button=$("#filter-toggle"),expanded=button.getAttribute("aria-expanded")==="true";button.setAttribute("aria-expanded",!expanded);$("#advanced-filters").classList.toggle("open",!expanded)});
   $("#grid-button").addEventListener("click",()=>{view="grid";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});$("#list-button").addEventListener("click",()=>{view="list";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});
   $("#close-detail").addEventListener("click",closeDetail);$("#detail-dialog").addEventListener("click",e=>{if(e.target===$("#detail-dialog"))closeDetail()});
-  Promise.all([fetch("data/catalogo.json?v=3").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=2").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=1").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/rosita.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions,rosita])=>{
+  Promise.all([fetch("data/catalogo.json?v=4").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=2").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/rosita.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions,rosita])=>{
     lengthData=lengths.bands||{};descriptionData=descriptions.entries||{};rositaData=rosita||{};
     records=data.records.filter(r=>r.id&&libraries[r.library]&&r.shelf>=1&&r.shelf<=libraries[r.library].total);
     groupRecords();

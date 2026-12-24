@@ -13,7 +13,7 @@ const fixture=[
 ];
 const taste=recommend(fixture,{readings:[{book_id:"a",state:"read"}],favorites:["c"],genres:["Clásico / ficción literaria"],owned:["e"]},10);
 assert.equal(taste.personalized,true);assert.equal(taste.items[0].book.id,"b");assert.ok(taste.items.every(x=>!["a","c","e"].includes(x.book.id)));assert.match(taste.items[0].reason,/autor/);
-console.log("OK: las 602 fichas tienen información; recomendación por favoritos, lecturas, géneros y exclusión de ejemplares ya retirados.");
+console.log(`OK: las ${catalog.length} fichas tienen información; recomendación por favoritos, lecturas, géneros y exclusión de ejemplares ya retirados.`);
 const highlyRated=recommend(fixture,{ratings:[{book_id:"a",stars:5}],unavailable:["a"]},10);
 assert.equal(highlyRated.items[0].book.id,"b");
 assert.match(highlyRated.items[0].reason,/Valoraste bien/);
