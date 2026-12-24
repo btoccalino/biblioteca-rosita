@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ec">
+  <meta name="description" content="Explorá el catálogo de la biblioteca familiar de Rosita, armá tu selección y encontrá los libros en sus estantes.">
+  <title>Biblioteca de Rosita</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <a href="#main" class="skip">Ir al contenido</a>
+  <header class="header">
+    <div class="header-inner">
+      <a class="wordmark" href="#catalogo" aria-label="Biblioteca de Rosita, catálogo"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Biblioteca de <em>Rosita</em></span></a>
+      <nav aria-label="Navegación principal">
+        <a href="#catalogo" data-page="catalogo">Catálogo</a>
+        <a href="#bibliotecas" data-page="bibliotecas">Bibliotecas</a>
+        <a class="cart-nav" href="#seleccion" data-page="seleccion"><span aria-hidden="true" class="bag-icon"></span><span>Mi selección</span><span id="cart-count">0</span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section id="page-catalogo" class="page">
+      <div class="intro">
+        <div>
+          <p class="intro-label">Una biblioteca familiar</p>
+          <h1>Libros para<br>volver a descubrir.</h1>
+          <p class="intro-copy">Explorá los libros de Rosita, encontrá tu próxima lectura y armá una lista para buscarla en casa.</p>
+        </div>
+        <div class="intro-side">
+          <div class="mini-books" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div id="intro-stats" class="intro-stats">Cargando catálogo…</div>
+        </div>
+      </div>
+      <section class="catalog-section" aria-labelledby="catalog-title">
+        <div class="section-heading"><h2 id="catalog-title">Explorá el catálogo</h2><span id="result-count" role="status" aria-live="polite"></span></div>
+        <form id="filters" class="filters" role="search">
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true"></span>
+            <span class="sr-only">Buscar libros</span>
+            <input id="search" type="search" placeholder="Título, autor o género" autocomplete="off">
+          </label>
+          <label><span class="sr-only">Género</span><select id="genre"><option value="">Todos los géneros</option></select></label>
+          <label><span class="sr-only">Biblioteca</span><select id="library"><option value="">Todas las bibliotecas</option><option value="A">A · De pared</option><option value="B">B · Mueble de madera</option><option value="C">C · Mueble clásico</option></select></label>
+          <label><span class="sr-only">Orden</span><select id="sort"><option value="recommended">Destacados</option><option value="title">Título A–Z</option><option value="author">Autor A–Z</option><option value="location">Ubicación</option></select></label>
+        </form>
+        <div class="filter-line">
+          <div class="quick-filters" id="quick-filters" aria-label="Explorar géneros"></div>
+          <div class="view-switch" aria-label="Vista del catálogo">
+            <button type="button" id="grid-button" aria-label="Vista de cuadrícula" aria-pressed="true"><span class="grid-icon" aria-hidden="true"></span></button>
+            <button type="button" id="list-button" aria-label="Vista de lista" aria-pressed="false"><span class="list-icon" aria-hidden="true"></span></button>
+          </div>
+        </div>
+        <div id="active-location" hidden></div>
+        <div id="books" class="books" aria-busy="true"><p class="notice">Cargando los libros de Rosita…</p></div>
+        <div id="pagination" class="pagination" aria-label="Paginación"></div>
+        <p class="catalog-footnote">Las cubiertas son identificadores gráficos, no fotografías de las ediciones. El catálogo está en construcción.</p>
+      </section>
+    </section>
+    <section id="page-bibliotecas" class="page" hidden>
+      <div class="subhead"><h1>Las bibliotecas.</h1><p>Seleccioná un sector de los muebles para explorar sus libros. Los estantes se numeran de arriba hacia abajo.</p></div>
+      <div id="browser-map"></div>
+      <div id="shelf-results"></div>
+    </section>
+    <section id="page-seleccion" class="page" hidden>
+      <div class="subhead"><h1>Mi selección.</h1><p id="selection-intro">Tu lista personal para buscar los libros en la biblioteca.</p></div>
+      <div id="selection-content"></div>
+    </section>
+  </main>
+  <footer><div class="footer-inner"><span class="footer-brand">Biblioteca de Rosita</span><span>Un catálogo familiar, hecho para compartir.</span><a href="#catalogo">Volver al catálogo ↑</a></div></footer>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-inner"><button id="close-detail" class="close" type="button" aria-label="Cerrar ficha">×</button><div id="detail-content"></div></div></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Activá JavaScript para explorar el catálogo.</noscript>
+</body>
+</html>
