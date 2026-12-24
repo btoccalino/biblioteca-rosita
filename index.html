@@ -7,18 +7,22 @@
   <meta name="description" content="Explorá el catálogo de la biblioteca familiar de Rosita, armá tu selección y encontrá los libros en sus estantes.">
   <title>Biblioteca de Rosita</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css">
-  <script src="assets/app.js" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=2">
+  <script src="assets/icons.js?v=2" defer></script>
+  <script src="assets/family-config.js?v=2" defer></script>
+  <script src="assets/family.js?v=2" defer></script>
+  <script src="assets/app.js?v=2" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Ir al contenido</a>
   <header class="header">
     <div class="header-inner">
-      <a class="wordmark" href="#catalogo" aria-label="Biblioteca de Rosita, catálogo"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Biblioteca de <em>Rosita</em></span></a>
+      <a class="wordmark" href="#catalogo" aria-label="Biblioteca de Rosita, catálogo"><svg class="brand-mark-svg" aria-hidden="true" viewBox="0 0 36 36" fill="none"><path d="M4 29h28M7 26V7h6v19m3 0V10h5v16m4-1-4-18 5-1 4 19" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 11h2m7 3h1m5-3 2-.5" stroke="currentColor" stroke-width="1.3"/></svg><span>Biblioteca de <em>Rosita</em></span></a>
       <nav aria-label="Navegación principal">
-        <a href="#catalogo" data-page="catalogo">Catálogo</a>
-        <a href="#bibliotecas" data-page="bibliotecas">Bibliotecas</a>
-        <a class="cart-nav" href="#seleccion" data-page="seleccion"><span aria-hidden="true" class="bag-icon"></span><span>Mi selección</span><span id="cart-count">0</span></a>
+        <a href="#catalogo" data-page="catalogo"><span data-icon="book"></span><span>Catálogo</span></a>
+        <a href="#bibliotecas" data-page="bibliotecas"><span data-icon="shelves"></span><span>Bibliotecas</span></a>
+        <a class="cart-nav" href="#seleccion" data-page="seleccion"><span data-icon="bag"></span><span>Mi selección</span><span id="cart-count">0</span></a>
+      <a id="family-nav" href="#familia" data-page="familia" hidden><span data-icon="user"></span><span>Familia</span></a>
       </nav>
     </div>
   </header>
@@ -26,12 +30,12 @@
     <section id="page-catalogo" class="page">
       <div class="intro">
         <div>
-          <p class="intro-label">Una biblioteca familiar</p>
-          <h1>Libros para<br>volver a descubrir.</h1>
+          
+          <h1>Libros para<br><em>volver a descubrir.</em></h1>
           <p class="intro-copy">Explorá los libros de Rosita, encontrá tu próxima lectura y armá una lista para buscarla en casa.</p>
         </div>
         <div class="intro-side">
-          <div class="mini-books" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          <div class="hero-illustration" aria-hidden="true"><img src="assets/bibliotecas.svg" width="450" height="220" alt=""></div>
           <div id="intro-stats" class="intro-stats">Cargando catálogo…</div>
         </div>
       </div>
@@ -39,25 +43,27 @@
         <div class="section-heading"><h2 id="catalog-title">Explorá el catálogo</h2><span id="result-count" role="status" aria-live="polite"></span></div>
         <form id="filters" class="filters" role="search">
           <label class="search-box">
-            <span class="search-icon" aria-hidden="true"></span>
+            <span class="search-icon-v2" data-icon="search"></span>
             <span class="sr-only">Buscar libros</span>
             <input id="search" type="search" placeholder="Título, autor o género" autocomplete="off">
           </label>
-          <label><span class="sr-only">Género</span><select id="genre"><option value="">Todos los géneros</option></select></label>
-          <label><span class="sr-only">Biblioteca</span><select id="library"><option value="">Todas las bibliotecas</option><option value="A">A · De pared</option><option value="B">B · Mueble de madera</option><option value="C">C · Mueble clásico</option></select></label>
-          <label><span class="sr-only">Orden</span><select id="sort"><option value="recommended">Destacados</option><option value="title">Título A–Z</option><option value="author">Autor A–Z</option><option value="location">Ubicación</option></select></label>
+          <button class="filter-toggle" id="filter-toggle" aria-expanded="false" type="button" aria-controls="advanced-filters"><span data-icon="filter"></span>Filtros<span id="filter-count"></span></button>
+          <div id="advanced-filters" class="advanced-filters"><label><span class="sr-only">Género</span><select id="genre"><option value="">Todos los géneros</option></select></label>
+          <label><span class="sr-only">Biblioteca</span><select id="library"><option value="">Todas las bibliotecas</option><option value="A">A · Entre habitaciones</option><option value="B">B · Living</option><option value="C">C · Living</option></select></label>
+          <label><span class="sr-only">Longitud</span><select id="length"><option value="">Cualquier longitud</option><option value="short">Breve · hasta 150 pág.</option><option value="medium">Media · 151–350 pág.</option><option value="long">Extensa · más de 350 pág.</option><option value="unknown">Sin estimación</option></select></label>
+          <label><span class="sr-only">Orden</span><select id="sort"><option value="recommended">Destacados</option><option value="title">Título A–Z</option><option value="author">Autor A–Z</option><option value="location">Ubicación</option><option value="length">Menor longitud primero</option></select></label></div>
         </form>
         <div class="filter-line">
           <div class="quick-filters" id="quick-filters" aria-label="Explorar géneros"></div>
           <div class="view-switch" aria-label="Vista del catálogo">
-            <button type="button" id="grid-button" aria-label="Vista de cuadrícula" aria-pressed="true"><span class="grid-icon" aria-hidden="true"></span></button>
-            <button type="button" id="list-button" aria-label="Vista de lista" aria-pressed="false"><span class="list-icon" aria-hidden="true"></span></button>
+            <button type="button" id="grid-button" aria-label="Vista de cuadrícula" aria-pressed="true"><span data-icon="grid"></span></button>
+            <button type="button" id="list-button" aria-label="Vista de lista" aria-pressed="false"><span data-icon="list"></span></button>
           </div>
         </div>
         <div id="active-location" hidden></div>
         <div id="books" class="books" aria-busy="true"><p class="notice">Cargando los libros de Rosita…</p></div>
         <div id="pagination" class="pagination" aria-label="Paginación"></div>
-        <p class="catalog-footnote">Las cubiertas son identificadores gráficos, no fotografías de las ediciones. El catálogo está en construcción.</p>
+        <p class="catalog-footnote">Las cubiertas son diseños identificatorios. Las longitudes son orientativas según la obra, no la edición física; los títulos sin estimación se indican como tales.</p>
       </section>
     </section>
     <section id="page-bibliotecas" class="page" hidden>
@@ -69,9 +75,10 @@
       <div class="subhead"><h1>Mi selección.</h1><p id="selection-intro">Tu lista personal para buscar los libros en la biblioteca.</p></div>
       <div id="selection-content"></div>
     </section>
+    <section id="page-familia" class="page" hidden><div class="subhead"><h1>Mi biblioteca <em>familiar.</em></h1><p>Préstamos compartidos y tu historial de lectura.</p></div><p id="family-notice" role="status" aria-live="polite"></p><div id="family-content"></div></section>
   </main>
   <footer><div class="footer-inner"><span class="footer-brand">Biblioteca de Rosita</span><span>Un catálogo familiar, hecho para compartir.</span><a href="#catalogo">Volver al catálogo ↑</a></div></footer>
-  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-inner"><button id="close-detail" class="close" type="button" aria-label="Cerrar ficha">×</button><div id="detail-content"></div></div></dialog>
+  <dialog id="detail-dialog" aria-labelledby="detail-title"><div class="dialog-inner"><button id="close-detail" class="close" type="button" aria-label="Cerrar ficha"><span data-icon="x"></span></button><div id="detail-content"></div></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>Activá JavaScript para explorar el catálogo.</noscript>
 </body>

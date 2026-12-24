@@ -1,0 +1,44 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm"),path=require("node:path");
+const ROOT=path.join(__dirname,"..");
+const records=JSON.parse(fs.readFileSync(path.join(ROOT,"data/catalogo.json"),"utf8")).records;
+const lengths=JSON.parse(fs.readFileSync(path.join(ROOT,"data/longitudes.json"),"utf8")).bands;
+const ids=new Set(records.map(r=>r.id));
+for(const [id,band] of Object.entries(lengths)){assert.ok(ids.has(id));assert.ok(["short","medium","long"].includes(band))}
+function makeEnv(mobile){
+ const nodes=new Map(),data=new Map(),events={},winEvents={};
+ class Node {
+  constructor(id){this.id=id;this.value=id==="#sort"?"recommended":"";this.attrs={};this.dataset={};this.open=false;this.innerHTML="";this.textContent="";this.handlers={};this.classes=new Set();this.classList={add:s=>this.classes.add(s),remove:s=>this.classes.delete(s),toggle:(s,on)=>on?this.classes.add(s):this.classes.delete(s)}}
+  addEventListener(name,fn){this.handlers[name]=fn}
+  setAttribute(k,v){this.attrs[k]=String(v)} getAttribute(k){return this.attrs[k]??null} removeAttribute(k){delete this.attrs[k]}
+  showModal(){this.open=true} close(){this.open=false} scrollIntoView(){}
+ }
+ const $=id=>{if(!nodes.has(id))nodes.set(id,new Node(id.replace(/^#/,"")));return nodes.get(id)};
+ const location={hash:""};
+ const storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
+ const document={querySelector:$,querySelectorAll:()=>[],addEventListener:(k,v)=>{(events[k]??=[]).push(v)},getElementById:id=>$("#"+id)};
+ const window={matchMedia:()=>({matches:mobile}),addEventListener:(k,v)=>{(winEvents[k]??=[]).push(v)},scrollTo:()=>{}};
+ const ctx=vm.createContext({window,document,localStorage:storage,sessionStorage:storage,location,console,Intl,setTimeout:()=>0,clearTimeout:()=>{},fetch:async url=>({ok:true,json:async()=>url.includes("longitudes")?{bands:lengths}:{records}})});
+ for(const f of ["assets/icons.js","assets/family-config.js","assets/family.js","assets/app.js"])vm.runInContext(fs.readFileSync(path.join(ROOT,f),"utf8"),ctx,{filename:f});
+ const click=(action,props={})=>{const target={dataset:{action,...props},closest:selector=>selector==="[data-action]"?target:null};(events.click||[]).forEach(fn=>fn({target}))};
+ const route=hash=>{location.hash=hash;(winEvents.hashchange||[]).forEach(fn=>fn())};
+ const change=(id,val)=>{$(id).value=val;$(id).handlers.change?.()};
+ const input=(id,val)=>{$(id).value=val;$(id).handlers.input?.()};
+ return {$,change,input,click,route,window,storage};
+}
+(async()=>{
+ for(const mobile of [false,true]){
+ const e=makeEnv(mobile),$=e.$;await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
+ assert.match($("#result-count").textContent,/581 fichas/);assert.equal($("#books").classes.has("list-view"),mobile);
+ e.input("#search","metamorfosis");assert.equal($("#result-count").textContent,"1 ficha");assert.match($("#books").innerHTML,/Breve/);
+ e.change("#length","long");assert.equal($("#result-count").textContent,"0 fichas");
+ e.change("#length","short");assert.equal($("#result-count").textContent,"1 ficha");
+ e.click("detail",{id:"A06-02-01"});assert.match($("#detail-content").innerHTML,/Entre las dos habitaciones/);assert.match($("#detail-content").innerHTML,/Hasta 150 pág/);
+ e.click("toggle",{id:"A06-02-01"});assert.equal($("#cart-count").textContent,1);
+ e.route("#seleccion");assert.match($("#selection-content").innerHTML,/Entre las dos habitaciones/);assert.match($("#selection-map").innerHTML,/shelf-sector active/);
+ assert.match($("#selection-map").innerHTML,/Living/);assert.match($("#selection-map").innerHTML,/Ubicaciones resaltadas/);
+ e.click("toggle",{id:"A06-02-01"});assert.equal($("#cart-count").textContent,0);
+ e.route("#bibliotecas");assert.match($("#browser-map").innerHTML,/room-living/);
+ assert.equal(e.window.rositaFamily.enabled,false); e.route("#familia");assert.equal($("#page-familia").hidden,true);
+ }
+ console.log("OK: catálogo, filtros por longitud, iPad/móvil vista lista, ficha, selección, mapas, módulo privado desactivado.");
+})().catch(e=>{console.error(e);process.exit(1)})
