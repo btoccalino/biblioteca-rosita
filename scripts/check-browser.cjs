@@ -15,6 +15,7 @@ let loanPosts=0;
    const req=route.request(),url=new URL(req.url()),table=url.pathname.split("/").pop(),method=req.method();
    const headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,POST,PATCH,DELETE,OPTIONS"};
    if(method==="OPTIONS")return route.fulfill({status:204,headers});
+   if(table==="rosita-profiles")return route.fulfill({status:200,json:{ok:true,profiles:[{id:user,name:"Prueba",has_pin:true}]},headers});
    let rows=db[table];if(!rows)return route.fulfill({status:404,json:{},headers});
    const match=r=>[...url.searchParams].filter(([k,v])=>v.startsWith("eq.")||v==="is.null").every(([k,v])=>v==="is.null"?r[k]==null:String(r[k])===v.slice(3));
    if(method==="GET")return route.fulfill({status:200,json:rows.filter(match).slice(Number(url.searchParams.get("offset")||0),Number(url.searchParams.get("offset")||0)+Number(url.searchParams.get("limit")||1000)),headers});

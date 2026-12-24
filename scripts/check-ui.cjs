@@ -17,7 +17,7 @@ function makeEnv(mobile,privateEnabled=false){
  const storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
  const document={querySelector:$,querySelectorAll:()=>[],addEventListener:(k,v)=>{(events[k]??=[]).push(v)},getElementById:id=>$("#"+id)};
  const window={matchMedia:()=>({matches:mobile}),addEventListener:(k,v)=>{(winEvents[k]??=[]).push(v)},scrollTo:()=>{}};
- const ctx=vm.createContext({window,document,localStorage:storage,sessionStorage:storage,location,console,Intl,setTimeout:()=>0,clearTimeout:()=>{},fetch:async url=>({ok:true,json:async()=>url.includes("longitudes")?{bands:lengths}:{records}})});
+ const ctx=vm.createContext({window,document,localStorage:storage,sessionStorage:storage,location,console,Intl,setTimeout:()=>0,clearTimeout:()=>{},fetch:async url=>({ok:true,text:async()=>JSON.stringify({ok:true,profiles:[{id:"11111111-1111-4111-8111-111111111111",name:"Prueba",has_pin:true}]}),json:async()=>url.includes("longitudes")?{bands:lengths}:url.includes("rosita.json")?JSON.parse(fs.readFileSync(path.join(ROOT,"data/rosita.json"),"utf8")):{records}})});
  for(const f of ["assets/icons.js","assets/family-config.js","assets/recommendations.js","assets/family.js","assets/app.js"]){if(f==="assets/family-config.js"&&!privateEnabled)continue;vm.runInContext(fs.readFileSync(path.join(ROOT,f),"utf8"),ctx,{filename:f});}
  const click=(action,props={})=>{const target={dataset:{action,...props},closest:selector=>selector==="[data-action]"?target:null};(events.click||[]).forEach(fn=>fn({target}))};
  const route=hash=>{location.hash=hash;(winEvents.hashchange||[]).forEach(fn=>fn())};
@@ -41,6 +41,6 @@ function makeEnv(mobile,privateEnabled=false){
  assert.equal(e.window.rositaFamily.enabled,false); e.route("#familia");assert.equal($("#page-familia").hidden,true);
  }
  const active=makeEnv(true,true);await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.equal(active.window.rositaFamily.enabled,true);active.route("#familia");assert.equal(active.$("#page-familia").hidden,false);assert.match(active.$("#family-content").innerHTML,/Ingresá a tu cuenta/);assert.match(active.$("#family-content").innerHTML,/historial, listas y favoritos son privados/);
+ assert.equal(active.window.rositaFamily.enabled,true);active.route("#familia");assert.equal(active.$("#page-familia").hidden,false);assert.match(active.$("#family-content").innerHTML,/¿Quién está leyendo\?/);assert.match(active.$("#family-content").innerHTML,/Prueba/);assert.match(active.$("#family-content").innerHTML,/Nuevo perfil/);assert.match(active.$("#family-content").innerHTML,/favoritos y listas son privados/);active.route("#rosita");assert.match(active.$("#rosita-content").innerHTML,/Recomendaciones de/);assert.match(active.$("#rosita-content").innerHTML,/Selección editorial/);
  console.log("OK: catálogo, filtros, ficha, selección, mapas, módulo privado desactivado y acceso familiar configurado.");
 })().catch(e=>{console.error(e);process.exit(1)})

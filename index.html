@@ -7,12 +7,12 @@
   <meta name="description" content="Explorá el catálogo de la biblioteca familiar de Rosita, armá tu selección y encontrá los libros en sus estantes.">
   <title>Biblioteca de Rosita</title>
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=4">
-  <script src="assets/icons.js?v=2" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=5">
+  <script src="assets/icons.js?v=3" defer></script>
   <script src="assets/family-config.js?v=3" defer></script>
   <script src="assets/recommendations.js?v=1" defer></script>
-  <script src="assets/family.js?v=3" defer></script>
-  <script src="assets/app.js?v=3" defer></script>
+  <script src="assets/family.js?v=4" defer></script>
+  <script src="assets/app.js?v=4" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Ir al contenido</a>
@@ -21,8 +21,9 @@
       <a class="wordmark" href="#catalogo" aria-label="Biblioteca de Rosita, catálogo"><img class="brand-mark-svg" aria-hidden="true" src="assets/mark.svg" alt=""><span>Biblioteca de <em>Rosita</em></span></a>
       <nav aria-label="Navegación principal">
         <a href="#catalogo" data-page="catalogo"><span data-icon="book"></span><span>Catálogo</span></a>
+        <a href="#rosita" data-page="rosita"><span data-icon="flower"></span><span>Rosita</span></a>
         <a href="#bibliotecas" data-page="bibliotecas"><span data-icon="shelves"></span><span>Bibliotecas</span></a>
-        <a class="cart-nav" href="#seleccion" data-page="seleccion"><span data-icon="bag"></span><span>Por buscar</span><span id="cart-count">0</span></a>
+        <a class="cart-nav" href="#seleccion" data-page="seleccion"><span data-icon="checklist"></span><span>Por buscar</span><span id="cart-count">0</span></a>
       <a id="family-nav" href="#familia" data-page="familia" hidden><span data-icon="user"></span><span>Mi biblioteca</span></a>
       </nav>
     </div>
@@ -40,6 +41,7 @@
           <div id="intro-stats" class="intro-stats">Cargando catálogo…</div>
         </div>
       </div>
+      <aside class="rosita-invitation"><div class="invitation-mark" aria-hidden="true"><img src="assets/mark.svg" alt=""></div><div><h2>El rincón de <em>Rosita.</em></h2><p>Lecturas para compartir, pequeñas notas y sus recomendaciones.</p></div><a href="#rosita" class="secondary-btn">Visitar el rincón <span data-icon="right"></span></a></aside>
       <section class="catalog-section" aria-labelledby="catalog-title">
         <div class="section-heading"><h2 id="catalog-title">Explorá el catálogo</h2><span id="result-count" role="status" aria-live="polite"></span></div>
         <form id="filters" class="filters" role="search">
@@ -66,6 +68,10 @@
         <div id="pagination" class="pagination" aria-label="Paginación"></div>
         <p class="catalog-footnote">Las cubiertas son diseños identificatorios. Las longitudes son orientativas según la obra, no la edición física; los títulos sin estimación se indican como tales.</p>
       </section>
+    </section>
+    <section id="page-rosita" class="page" hidden>
+      <div class="rosita-page-heading"><div><h1>El rincón de <em>Rosita.</em></h1><p>Un lugar para los libros que merecen ser compartidos.</p></div><img src="assets/mark.svg" alt="" aria-hidden="true"></div>
+      <div id="rosita-content"></div>
     </section>
     <section id="page-bibliotecas" class="page" hidden>
       <div class="subhead"><h1>Las bibliotecas.</h1><p>Seleccioná un sector de los muebles para explorar sus libros. Los estantes se numeran de arriba hacia abajo.</p></div>

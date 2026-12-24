@@ -6,7 +6,7 @@
   document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML=icon(el.dataset.icon));
   const lengthNames={short:"Breve",medium:"Media",long:"Extensa",unknown:"Sin estimación"};
   const lengthRanges={short:"Hasta 150 pág.",medium:"151–350 pág.",long:"Más de 350 pág.",unknown:"Longitud sin estimar"};
-  let lengthData={},descriptionData={};
+  let lengthData={},descriptionData={},rositaData={};
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const fold = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
   const collator = new Intl.Collator("es-AR", {numeric:true,sensitivity:"base"});
@@ -93,11 +93,22 @@
     const controls=nums.map((n,i)=>(i>0&&n>nums[i-1]+1?'<span aria-hidden="true">…</span>':"")+'<button type="button" data-action="page" data-value="'+n+'" '+(n===page?'aria-current="page"':"")+' aria-label="Página '+n+'">'+n+'</button>').join("");
     $("#pagination").innerHTML='<button data-action="page" data-value="'+(page-1)+'" '+(page===1?"disabled":"")+' aria-label="Página anterior">←</button>'+controls+'<button data-action="page" data-value="'+(page+1)+'" '+(page===pages?"disabled":"")+' aria-label="Página siguiente">→</button>';
   }
+  function noteForBook(b){
+    const note=(rositaData.notes||[]).find(n=>n.book_id===b.id&&typeof n.text==="string"),editorial=(rositaData.editorial_notes||[]).find(n=>n.book_id===b.id);
+    if(!note&&!editorial)return "";
+    return '<aside class="book-note"><span class="note-label">'+icon(note?"flower":"note")+(note?"Una nota de Rosita":"Una nota de la biblioteca")+'</span><p>'+esc((note||editorial).text)+'</p></aside>';
+  }
+  function renderRosita(){
+    if(loading)return;
+    const recommendations=(rositaData.recommendations||[]).filter(n=>byId.has(n.book_id)), editorial=(rositaData.editorial||[]).filter(n=>byId.has(n.book_id));
+    const item=(r,confirmed)=>{const b=byId.get(r.book_id);return '<article class="rosita-reading"><button type="button" class="rosita-cover" data-action="detail" data-id="'+esc(b.id)+'" aria-label="Ver ficha: '+esc(b.title)+'">'+cover(b)+'</button><div class="rosita-reading-copy"><button type="button" class="book-title" data-action="detail" data-id="'+esc(b.id)+'">'+esc(b.title)+'</button><p class="author">'+esc(b.author)+'</p><p class="rosita-reason">'+esc(r.text||b.description)+'</p>'+(confirmed?'<small class="note-label">Recomendado por Rosita</small>':'')+'<div class="rosita-actions">'+addButton(b)+(family?.favoriteButton(b)||"")+'<button class="locate-btn" type="button" data-action="locate" data-id="'+esc(b.id)+'" aria-label="Localizar '+esc(b.title)+'">'+icon("pin")+'</button></div></div></article>'};
+    $("#rosita-content").innerHTML='<section class="rosita-feature"><div class="rosita-note-paper"><img src="assets/mark.svg" alt="" aria-hidden="true"><div><h2>Recomendaciones de <em>Rosita</em></h2><p>'+(recommendations.length?'Los libros que Rosita quiere compartir.':'Este lugar está reservado para sus recomendaciones personales. Las vamos a sumar cuando ella las elija.')+'</p></div></div>'+(recommendations.length?'<div class="rosita-reading-list">'+recommendations.map(r=>item(r,true)).join("")+'</div>':'')+'</section><section class="rosita-editorial"><div class="section-heading"><h2>Mientras tanto, algunas lecturas</h2></div><p class="family-help">Selección editorial de la biblioteca, no recomendaciones atribuidas a Rosita.</p><div class="rosita-reading-list">'+editorial.map(r=>item(r,false)).join("")+'</div></section>'+((rositaData.notes||[]).some(n=>!n.book_id)?'<section class="rosita-editorial"><h2>Palabras de Rosita</h2>'+rositaData.notes.filter(n=>!n.book_id).map(n=>'<aside class="book-note"><p>'+esc(n.text)+'</p><small>Rosita</small></aside>').join("")+'</section>':'');
+  }
   function openDetail(id){
     const b=byId.get(id);if(!b)return;
     const descr=b.description?(b.descriptionType==="orientative"?'<span class="description-label">Información orientativa</span>':"")+esc(b.description):'<span class="note">Descripción todavía pendiente. La clasificación del catálogo es '+esc(b.genre.toLowerCase())+'.</span>';
     const locations=b.locations.map(r=>'<div class="location-item"><div><strong>'+esc(libraryName(r.library)+' · '+libraries[r.library].room+' · Estante '+r.shelf)+'</strong><p>'+esc(r.sector)+(r.copies&&r.copies>1?" · "+r.copies+" ejemplares registrados":"")+(r.confidence!=="Alta"?" · Identificación por confirmar":"")+'</p></div><button class="secondary-btn" data-action="locate-record" data-id="'+esc(r.id)+'">Ver mapa</button></div>').join("");
-    $("#detail-content").innerHTML='<div class="detail-top"><div class="cover-button">'+cover(b)+'</div><div><p class="author">'+esc(b.author)+'</p><h2 id="detail-title">'+esc(b.title)+'</h2><div class="book-meta"><span>'+esc(b.genre)+'</span>'+(b.confidence!=="Alta"?'<span class="uncertain">Identificación por confirmar</span>':"")+'</div><p class="detail-length">'+icon("clock")+' '+esc(lengthRanges[b.length])+(b.length!=="unknown"?' <small>· Orientativa, varía según la edición</small>':'')+'</p><div class="detail-desc">'+descr+'</div></div></div><div class="detail-locations"><h3>Ubicación en la biblioteca</h3>'+locations+'</div><div class="detail-actions"><div class="seek-action">'+addButton(b)+'<small>Guardalo para encontrarlo en casa, sin pedirlo prestado.</small></div><button class="secondary-btn" data-action="locate" data-id="'+esc(b.id)+'">Localizar</button></div>'+(family?.detail(b)||'');
+    $("#detail-content").innerHTML='<div class="detail-top"><div class="cover-button">'+cover(b)+'</div><div><p class="author">'+esc(b.author)+'</p><h2 id="detail-title">'+esc(b.title)+'</h2><div class="book-meta"><span>'+esc(b.genre)+'</span>'+(b.confidence!=="Alta"?'<span class="uncertain">Identificación por confirmar</span>':"")+'</div><p class="detail-length">'+icon("clock")+' '+esc(lengthRanges[b.length])+(b.length!=="unknown"?' <small>· Orientativa, varía según la edición</small>':'')+'</p><div class="detail-desc">'+descr+'</div></div></div>'+noteForBook(b)+'<div class="detail-locations"><h3>Ubicación en la biblioteca</h3>'+locations+'</div><div class="detail-actions"><div class="seek-action">'+addButton(b)+'<small>Guardalo para encontrarlo en casa, sin pedirlo prestado.</small></div><button class="secondary-btn" data-action="locate" data-id="'+esc(b.id)+'">Localizar</button></div>'+(family?.detail(b)||'');
     const dialog=$("#detail-dialog");if(!dialog.open)dialog.showModal();
     dialog.dataset.book=id;
   }
@@ -148,13 +159,13 @@
     $("#selection-content").innerHTML=html;renderMap($("#selection-map"),picks.map(p=>p.record),false);
   }
   function route(){
-    pageName=location.hash.slice(1).split("?")[0];if(!["catalogo","bibliotecas","seleccion",...(family?.enabled?["familia"]:[])].includes(pageName))pageName="catalogo";
-    for(const name of ["catalogo","bibliotecas","seleccion","familia"]){$("#page-"+name).hidden=pageName!==name;const a=document.querySelector('nav [data-page="'+name+'"]');if(pageName===name)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
-    if(pageName==="catalogo") renderCatalog();if(pageName==="bibliotecas")renderLibraries();if(pageName==="seleccion")renderSelection();if(pageName==="familia")family?.render();
+    pageName=location.hash.slice(1).split("?")[0];if(!["catalogo","rosita","bibliotecas","seleccion",...(family?.enabled?["familia"]:[])].includes(pageName))pageName="catalogo";
+    for(const name of ["catalogo","rosita","bibliotecas","seleccion","familia"]){$("#page-"+name).hidden=pageName!==name;const a=document.querySelector('nav [data-page="'+name+'"]');if(pageName===name)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
+    if(pageName==="catalogo") renderCatalog();if(pageName==="rosita")renderRosita();if(pageName==="bibliotecas")renderLibraries();if(pageName==="seleccion")renderSelection();if(pageName==="familia")family?.render();
   }
   function navigate(name){if(location.hash==="#"+name){route();window.scrollTo({top:0});}else location.hash=name}
   window.addEventListener("hashchange",()=>{route();window.scrollTo({top:0})});
-  function sync(){persist();if(pageName==="catalogo")renderCatalog();if(pageName==="bibliotecas")renderLibraries();if(pageName==="seleccion")renderSelection();if(pageName==="familia")family?.render();if($("#detail-dialog").open)openDetail($("#detail-dialog").dataset.book)}
+  function sync(){persist();if(pageName==="catalogo")renderCatalog();if(pageName==="rosita")renderRosita();if(pageName==="bibliotecas")renderLibraries();if(pageName==="seleccion")renderSelection();if(pageName==="familia")family?.render();if($("#detail-dialog").open)openDetail($("#detail-dialog").dataset.book)}
   function toggle(id){const b=byId.get(id);if(!b)return;if(Object.hasOwn(saved,id)){delete saved[id];toast("Quitado de Por buscar")}else{let r=firstLocation(b);if(pageName==="bibliotecas"&&selectedSector)r=b.locations.find(x=>matching(x,selectedSector.lib,selectedSector.shelf,selectedSector.area))||r;saved[id]={location:r.id,done:false};toast("Agregado a Por buscar · no es un préstamo")}sync()}
   function reset(){locationFilter=null;quick="";$("#search").value="";$("#genre").value="";$("#library").value="";$("#length").value="";$("#sort").value="recommended";page=1;renderCatalog()}
   async function copyList(){const picks=selectedRecords().sort((a,b)=>cmp(a.record.id,b.record.id));const text="Por buscar · Biblioteca de Rosita\n\n"+picks.map(p=>(p.done?"✓ ":"• ")+p.book.title+" — "+p.book.author+"\n  "+locationText(p.record)).join("\n");try{await navigator.clipboard.writeText(text);toast("Lista copiada")}catch{const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();toast(ok?"Lista copiada":"No se pudo copiar. Usá Imprimir.")}}
@@ -184,13 +195,13 @@
   $("#filter-toggle").addEventListener("click",()=>{const button=$("#filter-toggle"),expanded=button.getAttribute("aria-expanded")==="true";button.setAttribute("aria-expanded",!expanded);$("#advanced-filters").classList.toggle("open",!expanded)});
   $("#grid-button").addEventListener("click",()=>{view="grid";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});$("#list-button").addEventListener("click",()=>{view="list";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});
   $("#close-detail").addEventListener("click",closeDetail);$("#detail-dialog").addEventListener("click",e=>{if(e.target===$("#detail-dialog"))closeDetail()});
-  Promise.all([fetch("data/catalogo.json?v=3").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=2").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=1").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions])=>{
-    lengthData=lengths.bands||{};descriptionData=descriptions.entries||{};
+  Promise.all([fetch("data/catalogo.json?v=3").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=2").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=1").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/rosita.json?v=1").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions,rosita])=>{
+    lengthData=lengths.bands||{};descriptionData=descriptions.entries||{};rositaData=rosita||{};
     records=data.records.filter(r=>r.id&&libraries[r.library]&&r.shelf>=1&&r.shelf<=libraries[r.library].total);
     groupRecords();
     const genres=[...new Set(books.map(b=>b.genre).filter(Boolean))].sort(cmp);$("#genre").innerHTML='<option value="">Todos los géneros</option>'+genres.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join("");
     const identified=books.filter(b=>b.confidence!=="Pendiente").length;$("#intro-stats").textContent=identified+" títulos identificados · 3 bibliotecas";
-    loading=false;family?.init({books,records,locationText,toast,cover,addButton,removeSelections:ids=>{for(const id of ids)delete saved[id];persist();},onChange:()=>{if(pageName==="catalogo")renderCatalog();if(pageName==="seleccion")renderSelection();if(pageName==="bibliotecas")renderLibraries();if($("#detail-dialog").open)openDetail($("#detail-dialog").dataset.book)}});route();
+    loading=false;family?.init({books,records,locationText,toast,cover,addButton,removeSelections:ids=>{for(const id of ids)delete saved[id];persist();},onChange:()=>{if(pageName==="catalogo")renderCatalog();if(pageName==="rosita")renderRosita();if(pageName==="seleccion")renderSelection();if(pageName==="bibliotecas")renderLibraries();if($("#detail-dialog").open)openDetail($("#detail-dialog").dataset.book)}});route();
   }).catch(err=>{$("#books").setAttribute("aria-busy","false");$("#books").innerHTML='<div class="notice"><h2>El catálogo no pudo cargarse</h2><p>Volvé a intentar en unos momentos.</p><button onclick="location.reload()" class="secondary-btn" style="margin:auto">Reintentar</button></div>';$("#intro-stats").textContent="Catálogo no disponible";console.error(err)});
   route();
 })();

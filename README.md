@@ -39,3 +39,8 @@ Se guarda en localStorage de cada navegador, incluye la elección del ejemplar c
 Ejecutar `node scripts/check-catalog.cjs` `node scripts/check-ui.cjs` y `node scripts/check-personal.cjs` antes de publicar una actualización. Abrir `scripts/qa-responsive.html` desde el servidor local para comprobar el ancho y el reflujo con texto ampliado al 200 % (simulación de tamaño raíz, no una prueba de Safari nativo).
 
 La prueba de integración `node scripts/check-browser.cjs` requiere Playwright y Chromium instalados. Usa respuestas sintéticas, nunca la cuenta familiar real.
+
+## Rincón de Rosita y perfiles
+El acceso familiar ofrece un selector de nombres o apodos, alta abierta con consentimiento y PIN de cuatro números. Los perfiles existentes pueden activar un PIN sin perder su historial. Ver `backend/README.md` para conocer el modelo de seguridad y las limitaciones del alta abierta.
+
+`data/rosita.json` distingue recomendaciones y notas reales de Rosita (listas inicialmente vacías, solo completar con aportes reales y permiso de publicación) de propuestas editoriales provisionales. Las notas editoriales se identifican como tales en las fichas. La carta privada no se publica ni se reproduce. La iconografía compartida se comprueba con `node scripts/check-profiles.cjs`.
