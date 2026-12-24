@@ -43,6 +43,7 @@ Deno.serve(async req=>{
   if(raw.length>4096)return status("invalid",413);
   const b=JSON.parse(raw);
   if(!b||typeof b!=="object")return status("invalid");
+  if(b.action==="availability")return respond({ok:true,books:await rpc("rosita_public_availability")});
   if(b.action==="directory")return respond({ok:true,profiles:await rpc("rosita_profile_directory")});
   if(b.action==="login"){
    if(!validUuid(b.id)||!isPin(b.pin))return status("invalid");
@@ -66,7 +67,7 @@ Deno.serve(async req=>{
    const permit=await rpc("rosita_signup_admit",{p_name:name});
    if(permit!=="ok")return status(permit,permit==="quota"?429:409);
    const email=crypto.randomUUID()+"@profiles.rosita.example.com";
-   const password=crypto.randomUUID()+crypto.randomUUID()+"aA7!";
+   const password=Array.from(crypto.getRandomValues(new Uint8Array(24)), n=>n.toString(16).padStart(2,"0")).join("")+"aA7!";
    const {data:newAccount,error}=await admin.auth.admin.createUser({email,password,email_confirm:true});
    if(error||!newAccount.user)return status("unavailable",503);
    let result;

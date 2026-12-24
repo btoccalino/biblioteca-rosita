@@ -568,3 +568,13 @@ footer{font-size:.8rem}
   .pin-form .primary-btn,.rosita-invitation .secondary-btn{width:100%;justify-content:center}
 }
 @media print{.rosita-invitation,.rosita-actions,.profile-entry,.profile-chooser{display:none!important}}
+
+/* Availability and live facets */
+.availability-notice{margin:.25rem 0 .75rem;color:var(--muted);font-size:.86rem}
+.quick-filters button small{font:inherit;font-size:.82em;opacity:.78;margin-left:.12em}
+.quick-filters button:disabled{opacity:.46;text-decoration:line-through;cursor:not-allowed}
+.book-meta .loan-status{background:#f3e0d5;border:1px solid #d2a795;border-radius:3px;padding:.18em .4em;color:#783d2f;font-weight:600;white-space:normal}
+.mini-cover .jacket,.mini-cover .jacket.v1,.mini-cover .jacket.v2{width:100%;height:auto;aspect-ratio:2/3;grid-template-rows:minmax(0,1fr);gap:0;padding:12%;align-items:center;min-height:0}
+.mini-cover .jacket-title{font-size:clamp(6px,1.35vw,9px);line-height:1.12;min-height:0;max-height:100%;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
+.mini-cover .jacket::after,.mini-cover .jacket.v1::after,.mini-cover .jacket.v2::after{inset:4px 3px 4px 5px;border-width:1px}
+.jacket-title{min-height:0;max-height:100%}
