@@ -18,3 +18,5 @@ Los usuarios anteriores pueden iniciar sesión una última vez con su acceso ori
 
 ### Valoraciones
 `ratings.sql` agrega `rosita_ratings`, con una valoración de 1 a 5 estrellas por perfil y título. RLS restringe todas las operaciones al perfil autenticado habilitado. Las valoraciones no cambian el estado de lectura ni los préstamos y son un insumo para las recomendaciones determinísticas del navegador.
+
+El endpoint de perfiles acepta únicamente los orígenes HTTPS exactos de la biblioteca: loslibrosderosita.com.ar, www.loslibrosderosita.com.ar y btoccalino.github.io. Si cambia el dominio, actualizar la lista de orígenes y volver a desplegar la función. No permitir HTTP ni comodines.
