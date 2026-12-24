@@ -16,19 +16,23 @@ function makeEnv(mobile,privateEnabled=false){
  const location={hash:""};
  const storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)};
  const document={querySelector:$,querySelectorAll:()=>[],addEventListener:(k,v)=>{(events[k]??=[]).push(v)},getElementById:id=>$("#"+id)};
- const window={matchMedia:()=>({matches:mobile}),addEventListener:(k,v)=>{(winEvents[k]??=[]).push(v)},scrollTo:()=>{}};
+ const scrolls=[];
+ const window={matchMedia:()=>({matches:mobile}),addEventListener:(k,v)=>{(winEvents[k]??=[]).push(v)},scrollTo:opts=>scrolls.push(opts)};
  const ctx=vm.createContext({window,document,localStorage:storage,sessionStorage:storage,location,console,Intl,setTimeout:()=>0,clearTimeout:()=>{},fetch:async url=>({ok:true,text:async()=>JSON.stringify({ok:true,profiles:[{id:"11111111-1111-4111-8111-111111111111",name:"Prueba",has_pin:true}]}),json:async()=>url.includes("longitudes")?{bands:lengths}:url.includes("rosita.json")?JSON.parse(fs.readFileSync(path.join(ROOT,"data/rosita.json"),"utf8")):{records}})});
  for(const f of ["assets/icons.js","assets/family-config.js","assets/recommendations.js","assets/family.js","assets/app.js"]){if(f==="assets/family-config.js"&&!privateEnabled)continue;vm.runInContext(fs.readFileSync(path.join(ROOT,f),"utf8"),ctx,{filename:f});}
  const click=(action,props={})=>{const target={dataset:{action,...props},closest:selector=>selector==="[data-action]"?target:null};(events.click||[]).forEach(fn=>fn({target}))};
  const route=hash=>{location.hash=hash;(winEvents.hashchange||[]).forEach(fn=>fn())};
  const change=(id,val)=>{$(id).value=val;$(id).handlers.change?.()};
  const input=(id,val)=>{$(id).value=val;$(id).handlers.input?.()};
- return {$,change,input,click,route,window,storage};
+ const clickLogo=()=>{let prevented=false;$(".wordmark").handlers.click({button:0,preventDefault:()=>{prevented=true}});return prevented};
+ return {$,change,input,click,route,window,storage,clickLogo,location,scrolls};
 }
 (async()=>{
  for(const mobile of [false,true]){
  const e=makeEnv(mobile),$=e.$;await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
  assert.match($("#result-count").textContent,/592 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
+ e.route("#catalogo");const scrollCount=e.scrolls.length;assert.equal(e.clickLogo(),true);assert.equal(e.scrolls.length,scrollCount+1);assert.equal(e.scrolls.at(-1).top,0);
+ e.route("#bibliotecas");assert.equal(e.clickLogo(),true);assert.equal(e.location.hash,"catalogo");e.route("#catalogo");assert.equal($("#page-catalogo").hidden,false);assert.equal(e.scrolls.at(-1).top,0);
  e.input("#search","metamorfosis");assert.equal($("#result-count").textContent,"1 libro");assert.match($("#books").innerHTML,/Breve/);
  e.change("#length","long");assert.equal($("#result-count").textContent,"0 libros");
  e.change("#length","short");assert.equal($("#result-count").textContent,"1 libro");

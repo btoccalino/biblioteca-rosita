@@ -186,6 +186,7 @@
   }
   function navigate(name){if(location.hash==="#"+name){route();window.scrollTo({top:0});}else location.hash=name}
   window.addEventListener("hashchange",()=>{route();window.scrollTo({top:0})});
+  $(".wordmark").addEventListener("click",e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();navigate("catalogo")});
   function sync(){persist();if(pageName==="catalogo")renderCatalog();if(pageName==="rosita")renderRosita();if(pageName==="bibliotecas")renderLibraries();if(pageName==="seleccion")renderSelection();if(pageName==="familia")family?.render();if($("#detail-dialog").open)openDetail($("#detail-dialog").dataset.book)}
   function toggle(id){const b=byId.get(id);if(!b)return;if(Object.hasOwn(saved,id)){delete saved[id];toast("Quitado de tu lista")}else{let r=firstLocation(b);if(pageName==="bibliotecas"&&selectedSector)r=b.locations.find(x=>matching(x,selectedSector.lib,selectedSector.shelf,selectedSector.area))||r;saved[id]={location:r.id,done:false};toast("Guardado en Para pedir")}sync()}
   function reset(){locationFilter=null;quick="";$("#search").value="";$("#genre").value="";$("#library").value="";$("#length").value="";$("#sort").value="recommended";page=1;renderCatalog()}
