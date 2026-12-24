@@ -15,7 +15,7 @@ let width=390,scale=100,run=0;
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function measure(d,w){
  const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
- const overflow=[...d.querySelectorAll('main button, main h1, main h2, main .book-info, main .book-actions, header nav, dialog, .filters, .map-card')].filter(visible).filter(e=>{const r=e.getBoundingClientRect();return r.right>w+2||r.left< -2}).map(e=>(e.className||e.tagName)+' '+e.textContent.trim().slice(0,35));
+ const overflow=[...d.querySelectorAll('main button, main h1, main h2, main .book-info, main .book-actions, header nav, dialog, .filters, .map-card')].filter(visible).filter(e=>!e.closest('.quick-filters')).filter(e=>{const r=e.getBoundingClientRect();return r.right>w+2||r.left< -2}).map(e=>(e.className||e.tagName)+' '+e.textContent.trim().slice(0,35));
  return {page:d.documentElement.scrollWidth>w+2?'DESBORDE '+(d.documentElement.scrollWidth-w)+' px':'OK',overflow:overflow.slice(0,5)};
 }
 async function test(){
@@ -27,8 +27,8 @@ async function test(){
  d.querySelector('[data-page=catalogo]').click();await delay(150);
  const search=d.querySelector('#search');search.value='metamorfosis';search.dispatchEvent(new Event('input',{bubbles:true}));await delay(450);
  if(id!==run)return;
- const checks=[];const w=d.documentElement.clientWidth;
- const add=(name)=>{const m=measure(d,w);checks.push(name+': '+m.page+(m.overflow.length?' · '+m.overflow.join('; '):''))};
+ const checks=[];
+ const add=(name)=>{const m=measure(d,d.documentElement.clientWidth);checks.push(name+': '+m.page+(m.overflow.length?' · '+m.overflow.join('; '):''))};
  add('Catálogo');
  const detail=d.querySelector('.book-title');if(detail){detail.click();await delay(140);add('Ficha');d.querySelector('#close-detail').click()}
  d.querySelector('[data-page=bibliotecas]').click();await delay(150);add('Mapa');

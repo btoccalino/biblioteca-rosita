@@ -33,4 +33,4 @@ Se guarda en localStorage de cada navegador, incluye la elección del ejemplar c
 - `data/catalogo.json`: catálogo público.
 - `scripts/check-catalog.cjs`: controles de formato y privacidad.
 
-Ejecutar `node scripts/check-catalog.cjs` antes de publicar una actualización.
+Ejecutar `node scripts/check-catalog.cjs` y `node scripts/check-ui.cjs` antes de publicar una actualización. Abrir `scripts/qa-responsive.html` desde el servidor local para comprobar el ancho y el reflujo con texto ampliado al 200 % (simulación de tamaño raíz, no una prueba de Safari nativo).
