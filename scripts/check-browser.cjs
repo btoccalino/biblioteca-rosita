@@ -3,7 +3,7 @@ const {chromium}=require("playwright"),assert=require("node:assert/strict"),{spa
 const root=path.resolve(__dirname,".."),records=JSON.parse(fs.readFileSync(path.join(root,"data/catalogo.json"),"utf8")).records;
 const cfg=fs.readFileSync(path.join(root,"assets/family-config.js"),"utf8").match(/https:\/\/[a-z0-9-]+\.supabase\.co/)[0];
 const user="00000000-0000-4000-8000-000000000001",bookIds=["A06-02-01","A05-01-10","C02-03-11"];
-const db={rosita_members:[{id:user,display_name:"Prueba"}],rosita_loans:[],rosita_reading:[],rosita_copies:bookIds.map(id=>({book_id:id,record_id:id,copy_no:1})),rosita_favorites:[],rosita_genres:[],rosita_lists:[],rosita_list_items:[]};
+const db={rosita_members:[{id:user,display_name:"Prueba"}],rosita_loans:[],rosita_reading:[],rosita_copies:bookIds.map(id=>({book_id:id,record_id:id,copy_no:1})),rosita_favorites:[],rosita_genres:[],rosita_lists:[],rosita_list_items:[],rosita_ratings:[]};
 let loanPosts=0;
 (async()=>{
  const server=spawn("python",["-m","http.server","8765","--bind","127.0.0.1"],{cwd:root,stdio:"ignore"});
@@ -42,6 +42,18 @@ let loanPosts=0;
   await p.locator('nav a[href="#familia"]').click();await p.getByRole("button",{name:"Préstamos (2)"}).click();
   await p.getByRole("button",{name:"Devolver"}).first().click();await p.waitForFunction(()=>document.querySelector(".personal-nav").textContent.includes("Préstamos (1)"));
   await p.locator('nav a[href="#catalogo"]').click();await p.locator("#search").fill("los siete maridos de evelyn hugo");await p.locator('[data-action="detail"][data-id="'+bookIds[2]+'"]').first().click();
+  assert.equal(await p.locator(".rating-stars button").count(),5);
+  await p.locator('[data-family-action="rate"][data-stars="5"]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-family-action="rate"][data-stars="5"][aria-pressed="true"]'));
+  assert.equal(db.rosita_ratings[0].stars,5);
+  await p.locator('[data-family-action="rate"][data-stars="2"]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-family-action="rate"][data-stars="2"][aria-pressed="true"]'));
+  assert.equal(db.rosita_ratings[0].stars,2);
+  await p.locator('[data-family-action="rate"][data-stars="0"]').click();
+  await p.waitForFunction(()=>!document.querySelector('[data-family-action="rate"][data-stars="0"]'));
+  assert.equal(db.rosita_ratings.length,0);
+  await p.locator('[data-family-action="rate"][data-stars="5"]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-family-action="rate"][data-stars="5"][aria-pressed="true"]'));
   await p.getByRole("button",{name:"Leído",exact:true}).click();await p.waitForFunction(()=>document.querySelector('[data-family-action="reading"][data-state="read"]').getAttribute("aria-pressed")==="true");
   await p.getByRole("button",{name:"Marcar favorito",exact:true}).click();await p.waitForFunction(()=>document.querySelector('[data-family-action="favorite"][data-book="C02-03-11"][aria-pressed="true"]'));
   await p.locator('form[data-family-form="add-list"] select').selectOption("__genre");await p.locator('form[data-family-form="add-list"] button[type="submit"]').click();await p.waitForFunction(()=>document.querySelector('form[data-family-form="add-list"] option[disabled]'));

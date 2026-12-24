@@ -28,10 +28,10 @@ function makeEnv(mobile,privateEnabled=false){
 (async()=>{
  for(const mobile of [false,true]){
  const e=makeEnv(mobile),$=e.$;await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.match($("#result-count").textContent,/581 fichas/);assert.equal($("#books").classes.has("list-view"),mobile);
- e.input("#search","metamorfosis");assert.equal($("#result-count").textContent,"1 ficha");assert.match($("#books").innerHTML,/Breve/);
- e.change("#length","long");assert.equal($("#result-count").textContent,"0 fichas");
- e.change("#length","short");assert.equal($("#result-count").textContent,"1 ficha");
+ assert.match($("#result-count").textContent,/581 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
+ e.input("#search","metamorfosis");assert.equal($("#result-count").textContent,"1 libro");assert.match($("#books").innerHTML,/Breve/);
+ e.change("#length","long");assert.equal($("#result-count").textContent,"0 libros");
+ e.change("#length","short");assert.equal($("#result-count").textContent,"1 libro");
  e.click("detail",{id:"A06-02-01"});assert.match($("#detail-content").innerHTML,/Entre las dos habitaciones/);assert.match($("#detail-content").innerHTML,/Hasta 150 pág/);
  e.click("toggle",{id:"A06-02-01"});assert.equal($("#cart-count").textContent,1);
  e.route("#seleccion");assert.match($("#selection-content").innerHTML,/Entre las dos habitaciones/);assert.match($("#selection-map").innerHTML,/shelf-sector active/);
@@ -41,6 +41,6 @@ function makeEnv(mobile,privateEnabled=false){
  assert.equal(e.window.rositaFamily.enabled,false); e.route("#familia");assert.equal($("#page-familia").hidden,true);
  }
  const active=makeEnv(true,true);await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.equal(active.window.rositaFamily.enabled,true);active.route("#familia");assert.equal(active.$("#page-familia").hidden,false);assert.match(active.$("#family-content").innerHTML,/¿Quién está leyendo\?/);assert.match(active.$("#family-content").innerHTML,/Prueba/);assert.match(active.$("#family-content").innerHTML,/Nuevo perfil/);assert.match(active.$("#family-content").innerHTML,/favoritos y listas son privados/);active.route("#rosita");assert.match(active.$("#rosita-content").innerHTML,/Recomendaciones de/);assert.match(active.$("#rosita-content").innerHTML,/Selección editorial/);
+ assert.equal(active.window.rositaFamily.enabled,true);active.route("#familia");assert.equal(active.$("#page-familia").hidden,false);assert.match(active.$("#family-content").innerHTML,/¿Quién está leyendo\?/);assert.match(active.$("#family-content").innerHTML,/Prueba/);assert.match(active.$("#family-content").innerHTML,/Nuevo perfil/);assert.match(active.$("#family-content").innerHTML,/favoritos, valoraciones y listas son privados/);active.route("#rosita");assert.match(active.$("#rosita-content").innerHTML,/Recomendaciones de/);assert.match(active.$("#rosita-content").innerHTML,/Selección editorial/);
  console.log("OK: catálogo, filtros, ficha, selección, mapas, módulo privado desactivado y acceso familiar configurado.");
 })().catch(e=>{console.error(e);process.exit(1)})

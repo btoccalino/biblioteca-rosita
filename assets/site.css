@@ -578,3 +578,27 @@ footer{font-size:.8rem}
 .mini-cover .jacket-title{font-size:clamp(6px,1.35vw,9px);line-height:1.12;min-height:0;max-height:100%;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere}
 .mini-cover .jacket::after,.mini-cover .jacket.v1::after,.mini-cover .jacket.v2::after{inset:4px 3px 4px 5px;border-width:1px}
 .jacket-title{min-height:0;max-height:100%}
+
+/* The catalogue is first and foremost a reading shelf. */
+.book .book-meta{gap:.32rem .6rem}
+.book .book-actions{grid-template-columns:minmax(0,1fr) 44px}
+.book .add-btn{min-width:0;white-space:normal;overflow-wrap:normal}
+.detail-actions{margin:1rem 0 .75rem}
+.detail-actions .seek-action{flex:1 1 10rem}
+.detail-actions .seek-action .add-btn{width:100%}
+.detail-actions>.secondary-btn{flex:1 1 7rem}
+.detail-locations>summary{font:1.05rem/1.4 var(--serif);cursor:pointer;color:var(--green);padding:.55rem 0}
+.rating-panel{padding:.9rem 0;display:grid;gap:.3rem}
+.rating-panel h4{font:1.08rem/1.3 var(--serif);margin:0;font-weight:600}
+.rating-stars{display:flex;align-items:center;gap:.18rem;flex-wrap:wrap}
+.rating-star{display:inline-flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;min-width:44px;min-height:44px;padding:.3rem;border:1px solid transparent;background:transparent;color:#857047;border-radius:4px;cursor:pointer}
+.rating-star .icon{width:1.65rem;height:1.65rem;stroke-width:1.55}
+.rating-star.filled{color:#9c6b18}
+.rating-star.filled .icon{fill:currentColor}
+.rating-star:hover{border-color:var(--line);background:var(--white)}
+.rating-star:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.rating-caption{display:flex;align-items:center;gap:.4rem .9rem;flex-wrap:wrap;color:var(--muted);font-size:.88rem}
+.rating-caption .link-button{min-height:44px}
+.rating-status{color:#805b20;font-weight:600}
+.rating-status .icon{fill:currentColor}
+@media(max-width:34rem){.book:not(.list-view .book) .book-actions{grid-template-columns:minmax(0,1fr) 44px}.book .add-btn{padding:.45rem .4rem}}

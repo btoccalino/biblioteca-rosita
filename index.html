@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ec">
-  <meta name="description" content="Explorá el catálogo de la biblioteca familiar de Rosita, armá tu selección y encontrá los libros en sus estantes.">
+  <meta name="description" content="Descubrí los libros de la biblioteca de Rosita y elegí tu próxima lectura.">
   <title>Biblioteca de Rosita</title>
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=6">
+  <link rel="stylesheet" href="assets/site.css?v=7">
   <script src="assets/icons.js?v=3" defer></script>
   <script src="assets/family-config.js?v=3" defer></script>
-  <script src="assets/recommendations.js?v=1" defer></script>
-  <script src="assets/family.js?v=5" defer></script>
-  <script src="assets/app.js?v=5" defer></script>
+  <script src="assets/recommendations.js?v=2" defer></script>
+  <script src="assets/family.js?v=6" defer></script>
+  <script src="assets/app.js?v=6" defer></script>
 </head>
 <body>
   <a href="#main" class="skip">Ir al contenido</a>
@@ -23,7 +23,7 @@
         <a href="#catalogo" data-page="catalogo"><span data-icon="book"></span><span>Catálogo</span></a>
         <a href="#rosita" data-page="rosita"><span data-icon="flower"></span><span>Rosita</span></a>
         <a href="#bibliotecas" data-page="bibliotecas"><span data-icon="shelves"></span><span>Bibliotecas</span></a>
-        <a class="cart-nav" href="#seleccion" data-page="seleccion"><span data-icon="checklist"></span><span>Por buscar</span><span id="cart-count">0</span></a>
+        <a class="cart-nav" href="#seleccion" data-page="seleccion"><span data-icon="checklist"></span><span>Para pedir</span><span id="cart-count">0</span></a>
       <a id="family-nav" href="#familia" data-page="familia" hidden><span data-icon="user"></span><span>Mi biblioteca</span></a>
       </nav>
     </div>
@@ -34,7 +34,7 @@
         <div>
           
           <h1>Libros para<br><em>volver a descubrir.</em></h1>
-          <p class="intro-copy">Explorá los libros de Rosita, encontrá tu próxima lectura y guardá libros para buscar en casa o descubrí nuevas lecturas según tus gustos.</p>
+          <p class="intro-copy">Descubrí tu próxima lectura entre los libros que Rosita tiene para prestarte.</p>
         </div>
         <div class="intro-side">
           <div class="hero-illustration" aria-hidden="true"><img src="assets/bibliotecas.svg" width="450" height="220" alt=""></div>
@@ -67,7 +67,6 @@
         <p id="availability-notice" class="availability-notice" hidden role="status"></p>
         <div id="books" class="books" aria-busy="true"><p class="notice">Cargando los libros de Rosita…</p></div>
         <div id="pagination" class="pagination" aria-label="Paginación"></div>
-        <p class="catalog-footnote">Las cubiertas son diseños identificatorios. Las longitudes son orientativas según la obra, no la edición física; los títulos sin estimación se indican como tales.</p>
       </section>
     </section>
     <section id="page-rosita" class="page" hidden>
@@ -80,7 +79,7 @@
       <div id="shelf-results"></div>
     </section>
     <section id="page-seleccion" class="page" hidden>
-      <div class="subhead"><h1>Por <em>buscar.</em></h1><p id="selection-intro">Guardá los libros que quieras encontrar. Después registrá los que te llevás.</p></div>
+      <div class="subhead"><h1>Para <em>pedir.</em></h1><p id="selection-intro">Los libros que te gustaría pedirle prestados a Rosita.</p></div>
       <div id="selection-content"></div>
     </section>
     <section id="page-familia" class="page" hidden><div class="subhead"><h1>Mi <em>biblioteca.</em></h1><p>Tus lecturas, listas, recomendaciones y préstamos.</p></div><p id="family-notice" role="status" aria-live="polite"></p><div id="family-content"></div></section>

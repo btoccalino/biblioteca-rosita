@@ -18,9 +18,9 @@ Campos permitidos por registro: `id`, `title`, `author`, `library`, `shelf`, `se
 
 Las bibliotecas se numeran de arriba hacia abajo: A tiene 6 estantes y está entre las dos habitaciones; B y C tienen 5 y están en el living. Los sectores de izquierda, centro y derecha se orientan mirando el mueble desde el frente. Si una fila abarca más de un sector, el mapa resalta todas las posibilidades. Los lomos dibujados son representaciones esquemáticas, no posiciones individuales verificadas.
 
-## Por buscar y mi biblioteca
+## Para pedir y mi biblioteca
 
-Se guarda en localStorage de cada navegador, incluye la elección del ejemplar cuando hay varias ubicaciones y una marca de encontrado. «Por buscar» no reserva libros ni registra préstamos: después de localizar los ejemplares, se pueden seleccionar varios y confirmar un único préstamo por lote. El módulo de Familia se conecta con un proyecto Supabase dedicado. Solo los familiares autorizados pueden acceder a los préstamos y a su historial personal. Cada cuenta posee favoritos, géneros preferidos, historial de lectura (incluido «Leyendo») y listas propias, además de agrupaciones automáticas por género. Las recomendaciones se calculan en el navegador a partir de estos datos, excluyen títulos ya leídos o prestados al lector y priorizan libros disponibles. Ver `backend/README.md`. No publicar credenciales secretas ni datos familiares en GitHub.
+Se guarda en localStorage de cada navegador, incluye la elección del ejemplar cuando hay varias ubicaciones y una marca de encontrado. «Para pedir» no reserva libros ni registra préstamos: después de localizar los ejemplares, se pueden seleccionar varios y confirmar un único préstamo por lote. El módulo de Familia se conecta con un proyecto Supabase dedicado. Solo los familiares autorizados pueden acceder a los préstamos y a su historial personal. Cada cuenta posee favoritos, géneros preferidos, historial de lectura (incluido «Leyendo») y listas propias, además de agrupaciones automáticas por género. Las recomendaciones se calculan en el navegador a partir de estos datos, excluyen títulos ya leídos o prestados al lector y priorizan libros disponibles. Ver `backend/README.md`. No publicar credenciales secretas ni datos familiares en GitHub.
 
 ## Mantenimiento
 
