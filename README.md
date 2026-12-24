@@ -28,6 +28,7 @@ Se guarda en localStorage de cada navegador, incluye la elección del ejemplar c
 - `assets/site.css`: diseño editorial y responsive.
 - `data/longitudes.json`: rangos orientativos (breve hasta 150 páginas, media 151–350, extensa más de 350); no equivalen al número de páginas de una edición física. Las obras sin datos suficientes quedan sin estimar.
 - `assets/icons.js` y `assets/bibliotecas.svg`: iconografía y dibujos esquemáticos originales.
+- `assets/mark.svg` y `assets/favicon.svg`: flor blanca original, inspirada en la flor de casa de Rosita; especie no confirmada.
 - `assets/family.js`: registro privado de préstamos y lecturas, deshabilitado sin configuración y política de miembros.
 - `assets/app.js`: búsqueda, filtros, agrupamiento, paginación, carrito, mapa y fichas.
 - `data/catalogo.json`: catálogo público.
