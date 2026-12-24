@@ -20,7 +20,7 @@ Las bibliotecas se numeran de arriba hacia abajo: A tiene 6 estantes y está ent
 
 ## Selección
 
-Se guarda en localStorage de cada navegador, incluye la elección del ejemplar cuando hay varias ubicaciones y una marca de encontrado. La selección local no reserva libros. El módulo de Familia está preparado para una base de datos privada, pero solo se activa al configurar un proyecto Supabase dedicado. Ver `backend/README.md`. No publicar credenciales secretas ni datos familiares en GitHub.
+Se guarda en localStorage de cada navegador, incluye la elección del ejemplar cuando hay varias ubicaciones y una marca de encontrado. La selección local no reserva libros. El módulo de Familia se conecta con un proyecto Supabase dedicado. Solo los familiares autorizados pueden acceder a los préstamos y a su historial personal. Ver `backend/README.md`. No publicar credenciales secretas ni datos familiares en GitHub.
 
 ## Mantenimiento
 
