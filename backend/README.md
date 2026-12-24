@@ -7,3 +7,6 @@ No ejecutar sobre la infraestructura de otra organización. Requiere un proyecto
 5. Probar con dos cuentas: préstamos actuales visibles para miembros autorizados, unicidad por ejemplar, devolución por titular, historial propio, lecturas editables solo por su titular, denegación anónima y al usuario autenticado no miembro.
 6. Ante cambios del catálogo, ejecutar `node scripts/build-family-seed.cjs` y aplicar el seed. No renumerar IDs existentes. Las colecciones, títulos no identificados y cantidades desconocidas no son prestables hasta individualizar los ejemplares.
 No hay alta pública ni usuarios de demostración. El flujo de acceso es correo y contraseña; el administrador debe gestionar altas y recuperación de contraseña.
+
+## Biblioteca personal
+Aplicar `personal-library.sql` después de `family.sql`. Agrega favoritos, géneros, listas privadas y sus libros, con RLS por miembro propietario y una clave foránea compuesta para impedir añadir registros a listas ajenas. Los préstamos y lecturas existentes no se modifican. El registro por lote usa una sola inserción atómica de varios ejemplares y las restricciones de unicidad ya existentes.

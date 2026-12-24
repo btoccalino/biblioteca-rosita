@@ -14,13 +14,13 @@ En Settings > Pages, elegir **Deploy from a branch**, la rama principal y **/ (r
 
 `data/catalogo.json` contiene una exportación pública del catálogo fotografiado. Son 602 registros físicos (incluidas colecciones y 11 registros por identificar). Las fichas agrupan títulos y autores coincidentes, pero conservan sus ubicaciones individuales. La cantidad de ejemplares de algunas colecciones es desconocida.
 
-Campos permitidos por registro: `id`, `title`, `author`, `library`, `shelf`, `sector`, `category`, `genre`, `description`, `confidence`, `copies`, `order`. No se publican el score privado, estado de lectura, notas personales, referencias a fotos ni enlaces al documento maestro. Mantener estos datos en la planilla privada y actualizar solamente el JSON público. Las sinopsis incompletas se muestran como pendientes; no se inventan tramas ni portadas de ediciones. El orden relativo es orientativo.
+Campos permitidos por registro: `id`, `title`, `author`, `library`, `shelf`, `sector`, `category`, `genre`, `description`, `confidence`, `copies`, `order`. No se publican el score privado, estado de lectura, notas personales, referencias a fotos ni enlaces al documento maestro. Mantener estos datos en la planilla privada y actualizar solamente el JSON público. Las descripciones ampliadas se cargan desde data/descripciones.json: 358 fichas con sinopsis específicas y 223 con información orientativa cuando falta una identificación o sinopsis segura. Las notas orientativas no pretenden describir una trama confirmada, y no se inventan portadas de ediciones. El orden relativo es orientativo.
 
 Las bibliotecas se numeran de arriba hacia abajo: A tiene 6 estantes y está entre las dos habitaciones; B y C tienen 5 y están en el living. Los sectores de izquierda, centro y derecha se orientan mirando el mueble desde el frente. Si una fila abarca más de un sector, el mapa resalta todas las posibilidades. Los lomos dibujados son representaciones esquemáticas, no posiciones individuales verificadas.
 
-## Selección
+## Por buscar y mi biblioteca
 
-Se guarda en localStorage de cada navegador, incluye la elección del ejemplar cuando hay varias ubicaciones y una marca de encontrado. La selección local no reserva libros. El módulo de Familia se conecta con un proyecto Supabase dedicado. Solo los familiares autorizados pueden acceder a los préstamos y a su historial personal. Ver `backend/README.md`. No publicar credenciales secretas ni datos familiares en GitHub.
+Se guarda en localStorage de cada navegador, incluye la elección del ejemplar cuando hay varias ubicaciones y una marca de encontrado. «Por buscar» no reserva libros ni registra préstamos: después de localizar los ejemplares, se pueden seleccionar varios y confirmar un único préstamo por lote. El módulo de Familia se conecta con un proyecto Supabase dedicado. Solo los familiares autorizados pueden acceder a los préstamos y a su historial personal. Cada cuenta posee favoritos, géneros preferidos, historial de lectura (incluido «Leyendo») y listas propias, además de agrupaciones automáticas por género. Las recomendaciones se calculan en el navegador a partir de estos datos, excluyen títulos ya leídos o prestados al lector y priorizan libros disponibles. Ver `backend/README.md`. No publicar credenciales secretas ni datos familiares en GitHub.
 
 ## Mantenimiento
 
@@ -32,6 +32,10 @@ Se guarda en localStorage de cada navegador, incluye la elección del ejemplar c
 - `assets/family.js`: registro privado de préstamos y lecturas, deshabilitado sin configuración y política de miembros.
 - `assets/app.js`: búsqueda, filtros, agrupamiento, paginación, carrito, mapa y fichas.
 - `data/catalogo.json`: catálogo público.
+- `data/descripciones.json`: descripciones ampliadas y clasificación de certeza por ficha.
+- `assets/recommendations.js`: recomendaciones locales personalizadas, sin servicios externos.
 - `scripts/check-catalog.cjs`: controles de formato y privacidad.
 
-Ejecutar `node scripts/check-catalog.cjs` y `node scripts/check-ui.cjs` antes de publicar una actualización. Abrir `scripts/qa-responsive.html` desde el servidor local para comprobar el ancho y el reflujo con texto ampliado al 200 % (simulación de tamaño raíz, no una prueba de Safari nativo).
+Ejecutar `node scripts/check-catalog.cjs` `node scripts/check-ui.cjs` y `node scripts/check-personal.cjs` antes de publicar una actualización. Abrir `scripts/qa-responsive.html` desde el servidor local para comprobar el ancho y el reflujo con texto ampliado al 200 % (simulación de tamaño raíz, no una prueba de Safari nativo).
+
+La prueba de integración `node scripts/check-browser.cjs` requiere Playwright y Chromium instalados. Usa respuestas sintéticas, nunca la cuenta familiar real.

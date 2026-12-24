@@ -18,7 +18,7 @@ function makeEnv(mobile,privateEnabled=false){
  const document={querySelector:$,querySelectorAll:()=>[],addEventListener:(k,v)=>{(events[k]??=[]).push(v)},getElementById:id=>$("#"+id)};
  const window={matchMedia:()=>({matches:mobile}),addEventListener:(k,v)=>{(winEvents[k]??=[]).push(v)},scrollTo:()=>{}};
  const ctx=vm.createContext({window,document,localStorage:storage,sessionStorage:storage,location,console,Intl,setTimeout:()=>0,clearTimeout:()=>{},fetch:async url=>({ok:true,json:async()=>url.includes("longitudes")?{bands:lengths}:{records}})});
- for(const f of ["assets/icons.js","assets/family-config.js","assets/family.js","assets/app.js"]){if(f==="assets/family-config.js"&&!privateEnabled)continue;vm.runInContext(fs.readFileSync(path.join(ROOT,f),"utf8"),ctx,{filename:f});}
+ for(const f of ["assets/icons.js","assets/family-config.js","assets/recommendations.js","assets/family.js","assets/app.js"]){if(f==="assets/family-config.js"&&!privateEnabled)continue;vm.runInContext(fs.readFileSync(path.join(ROOT,f),"utf8"),ctx,{filename:f});}
  const click=(action,props={})=>{const target={dataset:{action,...props},closest:selector=>selector==="[data-action]"?target:null};(events.click||[]).forEach(fn=>fn({target}))};
  const route=hash=>{location.hash=hash;(winEvents.hashchange||[]).forEach(fn=>fn())};
  const change=(id,val)=>{$(id).value=val;$(id).handlers.change?.()};
@@ -41,6 +41,6 @@ function makeEnv(mobile,privateEnabled=false){
  assert.equal(e.window.rositaFamily.enabled,false); e.route("#familia");assert.equal($("#page-familia").hidden,true);
  }
  const active=makeEnv(true,true);await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.equal(active.window.rositaFamily.enabled,true);active.route("#familia");assert.equal(active.$("#page-familia").hidden,false);assert.match(active.$("#family-content").innerHTML,/Ingresá a tu cuenta/);assert.match(active.$("#family-content").innerHTML,/historial se guardan en forma privada/);
+ assert.equal(active.window.rositaFamily.enabled,true);active.route("#familia");assert.equal(active.$("#page-familia").hidden,false);assert.match(active.$("#family-content").innerHTML,/Ingresá a tu cuenta/);assert.match(active.$("#family-content").innerHTML,/historial, listas y favoritos son privados/);
  console.log("OK: catálogo, filtros, ficha, selección, mapas, módulo privado desactivado y acceso familiar configurado.");
 })().catch(e=>{console.error(e);process.exit(1)})

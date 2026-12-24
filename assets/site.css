@@ -413,3 +413,76 @@ footer{font-size:.8rem}
   .advanced-filters{flex:1 0 100%;min-width:0}
   .header nav{max-width:100%}
 }
+
+/* Personal shelves and the separate checkout flow. */
+.description-label{display:block;color:var(--muted);font-weight:600;font-size:.8rem;margin-bottom:.36rem}
+.seek-action{display:flex;flex-direction:column;align-items:flex-start;gap:.45rem;min-width:0;flex:1 1 12rem}
+.seek-action small{color:var(--muted);font-size:.86rem;line-height:1.4}
+.detail-account-note{border-top:1px solid var(--line);margin-top:1rem;padding-top:.9rem;color:var(--muted)}
+.detail-account-note a{color:var(--green);font-weight:600;text-decoration:underline}
+.favorite-btn{display:inline-flex;justify-content:center;align-items:center;min-width:44px;min-height:44px;border:1px solid var(--green);background:transparent;color:var(--green);border-radius:3px;cursor:pointer}
+.favorite-btn.is-favorite{background:#f3e1d9;color:#8b4237;border-color:#8b4237}
+.favorite-btn.is-favorite svg{fill:currentColor}
+.fav-status{color:#8b4237}
+.book-actions:has(.favorite-btn){grid-template-columns:minmax(0,1fr) auto auto}
+.book-actions .add-btn{white-space:normal;line-height:1.2}
+.book-actions .favorite-btn,.book-actions .locate-btn{align-self:stretch}
+.batch-panel{padding:1.05rem 1.2rem;margin:1rem 0 1.5rem;background:#e9eee6;border:1px solid #a7b5a7;border-left:4px solid var(--green);min-width:0}
+.batch-panel h3,.batch-panel summary{font:600 1.15rem/1.35 var(--serif);color:var(--green)}
+.batch-panel summary{cursor:pointer;padding:.3rem 0;list-style-position:inside;overflow-wrap:anywhere}
+.batch-panel summary .icon{vertical-align:middle;margin-right:.3em}
+.batch-panel p{margin:.6rem 0;line-height:1.45}
+.batch-panel>a{display:inline-flex;margin-top:.4rem}
+.batch-form{display:grid;gap:.6rem;margin-top:1rem}
+.batch-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:.6rem 1.2rem;padding:.7rem 0;border-top:1px solid #b9c6b9;align-items:center}
+.batch-row .checkbox-label{display:flex;gap:.7rem;align-items:center;cursor:pointer}
+.batch-row .checkbox-label span{min-width:0}
+.batch-row input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none}
+.batch-row small{display:block;color:var(--muted);font-size:.85rem}
+.batch-copy{font-size:.85rem;display:grid;gap:.25rem;min-width:0}
+.batch-form button{justify-self:start}
+.personal-nav{display:flex;gap:.2rem;flex-wrap:wrap;margin:.8rem 0 1.5rem;border-bottom:1px solid var(--line)}
+.personal-nav button{background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);display:inline-flex;align-items:center;justify-content:center;gap:.45rem;padding:.65rem .85rem;min-height:48px;cursor:pointer;font-weight:600;white-space:normal;text-align:center;min-width:0}
+.personal-nav button[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+.personal-section{padding:1rem 0 1.45rem;border-bottom:1px solid var(--line);min-width:0}
+.personal-section h2{font:1.65rem/1.2 var(--serif);margin:0 0 .6rem}
+.personal-section>a{display:inline-flex;margin-top:1rem}
+.recommendation-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:0 1.5rem}
+.collection-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:0 1.5rem}
+.mini-book{display:grid;grid-template-columns:minmax(0,3.6rem) minmax(0,1fr);gap:.65rem .9rem;padding:1rem 0;border-bottom:1px solid var(--line);min-width:0}
+.mini-cover{display:block;cursor:pointer;padding:0;border:0;background:none;align-self:start;min-width:0}
+.mini-cover .jacket{width:100%;height:auto;aspect-ratio:2/3;padding:.38rem;font-size:.6rem}
+.mini-cover .jacket-title{font-size:.72rem;line-height:1.12;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.mini-cover .jacket-author{display:none}
+.mini-cover .jacket-emblem{display:none}
+.mini-copy{min-width:0}
+.mini-copy .book-title{font:1.17rem/1.3 var(--serif);text-align:left;overflow-wrap:anywhere}
+.mini-copy p{color:var(--muted);font-size:.9rem;margin:.18rem 0}
+.mini-copy .book-meta{gap:.25rem .5rem}
+.mini-copy .recommend-reason{font-size:.84rem;color:var(--green);margin-top:.45rem}
+.mini-actions{display:flex;grid-column:2;gap:.45rem;flex-wrap:wrap;align-items:stretch}
+.mini-actions .add-btn{flex:0 1 auto;min-width:8rem;white-space:normal}
+.taste-grid,.list-strip{display:flex;flex-wrap:wrap;gap:.5rem;margin:.9rem 0}
+.taste-grid button,.list-strip button{max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere;min-height:44px}
+.taste-grid button[aria-pressed=true],.list-strip button[aria-pressed=true]{background:var(--green);color:white}
+.personal-form,.collection-controls{display:flex;gap:.65rem;flex-wrap:wrap;align-items:end;margin:.8rem 0;min-width:0}
+.personal-form label,.collection-controls label{display:grid;gap:.28rem;flex:1 1 11rem;min-width:0;font-size:.9rem;font-weight:600}
+.personal-form label[hidden]{display:none}
+.personal-form input,.personal-form select,.collection-controls select,.batch-copy select{min-width:0;width:100%;max-width:100%;min-height:48px;font:inherit;color:var(--ink);border:1px solid var(--line);background:var(--white);border-radius:3px;padding:.55em}
+.personal-form button,.collection-controls button{min-height:48px;max-width:100%;white-space:normal}
+.danger-text{color:#8b4237}
+.loan-detail h3,.family-detail h3{display:flex;gap:.4rem;align-items:center}
+@media(max-width:48em){
+  .batch-row{grid-template-columns:minmax(0,1fr)}
+  .batch-form button{justify-self:stretch;white-space:normal}
+  .personal-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
+  .personal-nav button{padding:.55rem .3rem;flex-wrap:wrap;font-size:.92rem}
+}
+@media(max-width:30em){
+  .book-actions:has(.favorite-btn){grid-template-columns:minmax(0,1fr) 44px 44px}
+  .book-actions .add-btn{padding:.45em .35em}
+  .mini-book{grid-template-columns:minmax(0,3rem) minmax(0,1fr)}
+  .personal-form button{flex:1 1 100%}
+  .header nav>a span:not(#cart-count){max-width:100%;overflow-wrap:anywhere}
+}
+@media print{.batch-panel,.personal-nav,.favorite-btn{display:none!important}}
