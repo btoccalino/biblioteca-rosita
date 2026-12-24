@@ -45,4 +45,4 @@ El acceso familiar ofrece un selector de nombres o apodos, alta abierta con cons
 
 `data/rosita.json` distingue recomendaciones y notas reales de Rosita (listas inicialmente vacías, solo completar con aportes reales y permiso de publicación) de propuestas editoriales provisionales. Las notas editoriales se identifican como tales en las fichas. La carta privada no se publica ni se reproduce. La iconografía compartida se comprueba con `node scripts/check-profiles.cjs`.
 
-El título del catálogo escribe cuatro palabras y vuelve a su versión estable, un único ciclo por visita. Se puede detener y respeta la preferencia de movimiento reducido. Las notas personales usan Caveat (licencia OFL adjunta); `sample_notes` en `data/rosita.json` contiene ejemplos separados y claramente identificados, nunca atribuidos a Rosita.
+El título del catálogo escribe cuatro palabras en un ciclo continuo mientras el catálogo está visible. Respeta la preferencia de movimiento reducido. Las notas personales usan Caveat (licencia OFL adjunta). Solo se muestran notas de Rosita cuando hay aportes reales en `data/rosita.json`.

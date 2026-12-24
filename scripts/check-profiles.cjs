@@ -8,9 +8,9 @@ for(const n of ["book","heart","science","column","compass","feather","search","
 for (const n of names){const svg=ctx.window.rositaIcon(n);assert.match(svg,/viewBox="0 0 24 24"/);assert.match(svg,/aria-hidden="true"/);assert.match(svg,/<\/(svg)>$/);}
 assert.deepEqual(warnings,[]);
 const data=JSON.parse(read("data/rosita.json")),records=JSON.parse(read("data/catalogo.json")).records;
-for(const x of [...data.editorial,...data.editorial_notes,...data.sample_notes])assert.ok(records.some(r=>r.id===x.book_id));
+for(const x of [...data.editorial,...data.editorial_notes])assert.ok(records.some(r=>r.id===x.book_id));
 assert.equal(data.recommendations.length,0,"No invented Rosita recommendations");
 assert.equal(data.notes.length,0,"No invented Rosita quotes");
-assert.equal(data.sample_notes.length,1);assert.match(read("assets/app.js"),/Texto de muestra, no escrito por Rosita/);
+assert.equal(data.sample_notes,undefined);assert.doesNotMatch(read("assets/app.js"),/sampleNote|Texto de muestra/);
 const migration=read("backend/profile-access.sql");assert.match(migration,/for update/);assert.match(migration,/interval '24 hours'/);assert.match(migration,/revoke all on function public\.rosita_profile_directory/);
 console.log("OK: all "+names.size+" referenced icon names resolve; editorial data, attribution and profile security checks.");

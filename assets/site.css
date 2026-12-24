@@ -619,12 +619,3 @@ footer{font-size:.8rem}
 @font-face{font-family:"Caveat";src:url("fonts/caveat-latin.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
 .book-note.handwritten-note{border:1px solid #d3c7b2;border-left:3px solid #b69b71;background:#f6efdf;padding:1rem clamp(.9rem,3vw,1.65rem);max-width:42rem;border-radius:1px}
 .book-note.handwritten-note p{font:400 1.85rem/1.13 "Caveat","Bradley Hand","Segoe Print",cursive;color:#3e453d;letter-spacing:.015em;margin:.6rem 0 .7rem;overflow-wrap:anywhere}
-.sample-note .sample-book{display:block;background:none;border:none;padding:0;min-height:44px;font:normal 1.3rem/1.2 var(--serif);text-align:left;color:var(--green);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;max-width:100%;overflow-wrap:anywhere}
-.sample-note .sample-disclaimer{display:block;font:.78rem/1.35 var(--sans);color:var(--muted)}
-.rosita-feature>.sample-note{margin:1.2rem auto .25rem;max-width:100%}
-.rosita-feature>.sample-note p{max-width:32rem}
-/* Reserve its inline space after the first paint; prevent layout shifts.
-   A hidden control cannot receive focus or be read by assistive technology. */
-.hero-stop{display:inline-block;border:0;background:transparent;padding:0 .15em;min-height:44px;white-space:normal;color:var(--muted);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;font-size:.78em}
-.hero-stop[hidden]{display:inline-block!important;visibility:hidden}
-@media(prefers-reduced-motion:reduce){.hero-stop[hidden]{display:none!important}}
