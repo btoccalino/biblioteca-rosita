@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-AR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Prueba de accesibilidad · Biblioteca de Rosita</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:16px;background:#faf8f3;color:#243b30} h1{font-size:20px;margin:0} p{margin:6px 0} button{font:inherit;padding:6px 12px;margin:3px;cursor:pointer} #frame{display:block;max-width:100%;height:760px;border:1px solid #aaa;background:white} #report{white-space:pre-wrap;font:14px/1.5 ui-monospace,monospace;margin:8px 0} .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+</style></head><body>
+<h1>Prueba de interfaz con texto ampliado</h1>
+<p>Banco de pruebas: ancho de ventana y tamaño raíz de texto simulados. No modifica la configuración habitual de la biblioteca.</p>
+<div class="toolbar"><button data-w="390" data-font="100">Móvil · 390 px</button><button data-w="320" data-font="100">Móvil · 320 px</button><button data-w="768" data-font="200">iPad vertical · 200 %</button><button data-w="1024" data-font="200">iPad horizontal · 200 %</button><button data-w="390" data-font="200">Móvil · 200 %</button></div>
+<div id="report" role="status">Iniciando…</div>
+<iframe id="frame" title="Vista de prueba de la biblioteca" src="../index.html#catalogo"></iframe>
+<script>
+const frame=document.querySelector('#frame'),report=document.querySelector('#report');
+let width=390,scale=100,run=0;
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function measure(d,w){
+ const visible=e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
+ const overflow=[...d.querySelectorAll('main button, main h1, main h2, main .book-info, main .book-actions, header nav, dialog, .filters, .map-card')].filter(visible).filter(e=>{const r=e.getBoundingClientRect();return r.right>w+2||r.left< -2}).map(e=>(e.className||e.tagName)+' '+e.textContent.trim().slice(0,35));
+ return {page:d.documentElement.scrollWidth>w+2?'DESBORDE '+(d.documentElement.scrollWidth-w)+' px':'OK',overflow:overflow.slice(0,5)};
+}
+async function test(){
+ const id=++run;const d=frame.contentDocument;
+ if(!d?.querySelector('#books'))return;
+ frame.style.width=width+'px';d.documentElement.style.fontSize=scale+'%';
+ report.textContent='Probando…';await delay(100);
+ if(id!==run)return;
+ d.querySelector('[data-page=catalogo]').click();await delay(150);
+ const search=d.querySelector('#search');search.value='metamorfosis';search.dispatchEvent(new Event('input',{bubbles:true}));await delay(450);
+ if(id!==run)return;
+ const checks=[];const w=d.documentElement.clientWidth;
+ const add=(name)=>{const m=measure(d,w);checks.push(name+': '+m.page+(m.overflow.length?' · '+m.overflow.join('; '):''))};
+ add('Catálogo');
+ const detail=d.querySelector('.book-title');if(detail){detail.click();await delay(140);add('Ficha');d.querySelector('#close-detail').click()}
+ d.querySelector('[data-page=bibliotecas]').click();await delay(150);add('Mapa');
+ d.querySelector('[data-page=seleccion]').click();await delay(100);add('Selección');
+ d.querySelector('[data-page=catalogo]').click();search.value='';search.dispatchEvent(new Event('input',{bubbles:true}));await delay(180);
+ if(id!==run)return;
+ add('Catálogo completo');
+ report.textContent=width+' px · raíz de texto '+getComputedStyle(d.documentElement).fontSize+'\n'+checks.join('\n');
+}
+document.querySelector('.toolbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;width=Number(b.dataset.w);scale=Number(b.dataset.font);test()});
+frame.addEventListener('load',async()=>{for(let i=0;i<40;i++){if(frame.contentDocument.querySelector('.book-title'))break;await delay(150)}test()});
+</script></body></html>
