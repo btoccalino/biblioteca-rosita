@@ -602,3 +602,29 @@ footer{font-size:.8rem}
 .rating-status{color:#805b20;font-weight:600}
 .rating-status .icon{fill:currentColor}
 @media(max-width:34rem){.book:not(.list-view .book) .book-actions{grid-template-columns:minmax(0,1fr) 44px}.book .add-btn{padding:.45rem .4rem}}
+
+/* The moving word shares a grid cell with invisible full phrases, to keep
+   the heading's height stable while typing, including enlarged text. */
+.hero-title{min-width:0}
+.hero-phrase{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.hero-phrase-reserve,.hero-phrase-live{grid-area:1/1;min-width:0}
+.hero-phrase-reserve{visibility:hidden;pointer-events:none}
+.hero-word{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:baseline}
+.hero-word::after{content:"";display:inline-block;width:.045em;height:.79em;margin-left:.065em;vertical-align:-.015em;background:#a68a60;opacity:0}
+.hero-phrase.is-typing .hero-phrase-live .hero-word::after{animation:hero-caret 1.04s step-end infinite;opacity:1}
+@keyframes hero-caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.hero-phrase.is-typing .hero-phrase-live .hero-word::after{animation:none;opacity:0}}
+
+/* The handwritten voice is deliberately reserved for personal notes. */
+@font-face{font-family:"Caveat";src:url("fonts/caveat-latin.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
+.book-note.handwritten-note{border:1px solid #d3c7b2;border-left:3px solid #b69b71;background:#f6efdf;padding:1rem clamp(.9rem,3vw,1.65rem);max-width:42rem;border-radius:1px}
+.book-note.handwritten-note p{font:400 1.85rem/1.13 "Caveat","Bradley Hand","Segoe Print",cursive;color:#3e453d;letter-spacing:.015em;margin:.6rem 0 .7rem;overflow-wrap:anywhere}
+.sample-note .sample-book{display:block;background:none;border:none;padding:0;min-height:44px;font:normal 1.3rem/1.2 var(--serif);text-align:left;color:var(--green);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;max-width:100%;overflow-wrap:anywhere}
+.sample-note .sample-disclaimer{display:block;font:.78rem/1.35 var(--sans);color:var(--muted)}
+.rosita-feature>.sample-note{margin:1.2rem auto .25rem;max-width:100%}
+.rosita-feature>.sample-note p{max-width:32rem}
+/* Reserve its inline space after the first paint; prevent layout shifts.
+   A hidden control cannot receive focus or be read by assistive technology. */
+.hero-stop{display:inline-block;border:0;background:transparent;padding:0 .15em;min-height:44px;white-space:normal;color:var(--muted);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em;font-size:.78em}
+.hero-stop[hidden]{display:inline-block!important;visibility:hidden}
+@media(prefers-reduced-motion:reduce){.hero-stop[hidden]{display:none!important}}

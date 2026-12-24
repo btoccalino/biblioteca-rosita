@@ -2,13 +2,37 @@
   "recommendations": [],
   "notes": [],
   "editorial": [
-    {"book_id":"B01-03-06","text":"Para dejarse llevar por una historia familiar que atraviesa generaciones, con sus secretos, sus afectos y el paso del tiempo."},
-    {"book_id":"A05-01-10","text":"Para quienes disfrutan de los cuentos que siguen dando vueltas en la cabeza después de cerrar el libro."},
-    {"book_id":"B04-04-04","text":"Una lectura breve para volver a mirar las cosas conocidas desde otro lugar."}
+    {
+      "book_id": "B01-03-06",
+      "text": "Para dejarse llevar por una historia familiar que atraviesa generaciones, con sus secretos, sus afectos y el paso del tiempo."
+    },
+    {
+      "book_id": "A05-01-10",
+      "text": "Para quienes disfrutan de los cuentos que siguen dando vueltas en la cabeza después de cerrar el libro."
+    },
+    {
+      "book_id": "B04-04-04",
+      "text": "Una lectura breve para volver a mirar las cosas conocidas desde otro lugar."
+    }
   ],
   "editorial_notes": [
-    {"book_id":"A05-01-10","text":"Un cuento puede ser una buena compañía para un rato libre."},
-    {"book_id":"B04-04-04","text":"A veces vale la pena volver a un libro que ya leímos, con la mirada de hoy."},
-    {"book_id":"B01-03-06","text":"Hay historias familiares que nos hacen pensar en la nuestra."}
+    {
+      "book_id": "A05-01-10",
+      "text": "Un cuento puede ser una buena compañía para un rato libre."
+    },
+    {
+      "book_id": "B04-04-04",
+      "text": "A veces vale la pena volver a un libro que ya leímos, con la mirada de hoy."
+    },
+    {
+      "book_id": "B01-03-06",
+      "text": "Hay historias familiares que nos hacen pensar en la nuestra."
+    }
+  ],
+  "sample_notes": [
+    {
+      "book_id": "B04-04-04",
+      "text": "Hay libros que son cortitos, pero te dejan pensando mucho tiempo. Éste es uno de ellos. Vale la pena leerlo despacio."
+    }
   ]
 }

@@ -44,3 +44,5 @@ La prueba de integración `node scripts/check-browser.cjs` requiere Playwright y
 El acceso familiar ofrece un selector de nombres o apodos, alta abierta con consentimiento y PIN de cuatro números. Los perfiles existentes pueden activar un PIN sin perder su historial. Ver `backend/README.md` para conocer el modelo de seguridad y las limitaciones del alta abierta.
 
 `data/rosita.json` distingue recomendaciones y notas reales de Rosita (listas inicialmente vacías, solo completar con aportes reales y permiso de publicación) de propuestas editoriales provisionales. Las notas editoriales se identifican como tales en las fichas. La carta privada no se publica ni se reproduce. La iconografía compartida se comprueba con `node scripts/check-profiles.cjs`.
+
+El título del catálogo escribe cuatro palabras y vuelve a su versión estable, un único ciclo por visita. Se puede detener y respeta la preferencia de movimiento reducido. Las notas personales usan Caveat (licencia OFL adjunta); `sample_notes` en `data/rosita.json` contiene ejemplos separados y claramente identificados, nunca atribuidos a Rosita.
