@@ -42,6 +42,15 @@ function makeEnv(mobile,privateEnabled=false){
  assert.match($("#selection-map").innerHTML,/Living/);assert.match($("#selection-map").innerHTML,/Ubicaciones resaltadas/);
  e.click("toggle",{id:"A06-02-01"});assert.equal($("#cart-count").textContent,0);
  e.route("#bibliotecas");assert.match($("#browser-map").innerHTML,/room-living/);
+ // Living cabinets are labelled by physical left/right, not the historical ID prefix.
+ const map=$("#browser-map").innerHTML;
+ assert.ok(map.indexOf('id="browser-map-cabinet-B"')<map.indexOf('id="browser-map-cabinet-C"'));
+ assert.match(map,/Izquierda · Mueble clásico, ediciones antiguas/);
+ assert.match(map,/Derecha · Allende, Bonelli, Galeano y Grisham/);
+ assert.equal(records.find(r=>r.id==="C01-01-01").library,"B");
+ assert.equal(records.find(r=>r.id==="B01-01-01").library,"C");
+ e.click("locate-record",{id:"C01-01-01"});assert.match($("#shelf-results").innerHTML,/Biblioteca B · Living, lado izquierdo/);
+ e.click("locate-record",{id:"B01-01-01"});assert.match($("#shelf-results").innerHTML,/Biblioteca C · Living, lado derecho/);
  assert.equal(e.window.rositaFamily.enabled,false); e.route("#familia");assert.equal($("#page-familia").hidden,true);
  }
  const active=makeEnv(true,true);await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));

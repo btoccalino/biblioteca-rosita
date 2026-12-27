@@ -7,12 +7,12 @@
   <meta name="description" content="Descubrí los libros de la biblioteca de Rosita y elegí tu próxima lectura.">
   <title>Biblioteca de Rosita</title>
   <link rel="icon" href="assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/site.css?v=9">
+  <link rel="stylesheet" href="assets/site.css?v=11">
   <script src="assets/icons.js?v=3" defer></script>
   <script src="assets/family-config.js?v=3" defer></script>
   <script src="assets/recommendations.js?v=2" defer></script>
-  <script src="assets/family.js?v=6" defer></script>
-  <script src="assets/app.js?v=10" defer></script>
+  <script src="assets/family.js?v=7" defer></script>
+  <script src="assets/app.js?v=12" defer></script>
   <script src="assets/hero.js?v=2" defer></script>
 </head>
 <body>
@@ -44,7 +44,7 @@
           <p class="intro-copy">Descubrí tu próxima lectura entre los libros que Rosita tiene para prestarte.</p>
         </div>
         <div class="intro-side">
-          <div class="hero-illustration" aria-hidden="true"><img src="assets/bibliotecas.svg" width="450" height="220" alt=""></div>
+          <div class="hero-illustration" aria-hidden="true"><img src="assets/bibliotecas.svg?v=2" width="450" height="220" alt=""></div>
           <div id="intro-stats" class="intro-stats">Cargando catálogo…</div>
         </div>
       </div>
@@ -59,7 +59,7 @@
           </label>
           <button class="filter-toggle" id="filter-toggle" aria-expanded="false" type="button" aria-controls="advanced-filters"><span data-icon="filter"></span>Filtros<span id="filter-count"></span></button>
           <div id="advanced-filters" class="advanced-filters"><label><span class="sr-only">Género</span><select id="genre"><option value="">Todos los géneros</option></select></label>
-          <label><span class="sr-only">Biblioteca</span><select id="library"><option value="">Todas las bibliotecas</option><option value="A">A · Entre habitaciones</option><option value="B">B · Living</option><option value="C">C · Living</option></select></label>
+          <label><span class="sr-only">Biblioteca</span><select id="library"><option value="">Todas las bibliotecas</option><option value="A">A · Entre habitaciones</option><option value="B">B · Living, izquierda</option><option value="C">C · Living, derecha</option></select></label>
           <label><span class="sr-only">Longitud</span><select id="length"><option value="">Cualquier longitud</option><option value="short">Breve · hasta 150 pág.</option><option value="medium">Media · 151–350 pág.</option><option value="long">Extensa · más de 350 pág.</option><option value="unknown">Sin estimación</option></select></label>
           <label><span class="sr-only">Orden</span><select id="sort"><option value="recommended">Destacados</option><option value="title">Título A–Z</option><option value="author">Autor A–Z</option><option value="location">Ubicación</option><option value="length">Menor longitud primero</option></select></label></div>
         </form>

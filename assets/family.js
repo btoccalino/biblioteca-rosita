@@ -6,11 +6,35 @@
  const sessionKey="rosita-family-session-v1";
  let ctx,session=null,member=null,members=[],loans=[],reading=[],copies=[],favorites=[],genres=[],lists=[],items=[],ratings=[],ratingsReady=false,personalReady=false,busy=false,refreshing=null,remember=false,initialized=false,tab="discover",listId="",libraryGenre="",libraryFilter="all";
  const stateLabels={reading:"Leyendo",read:"Leído"};
- let publicLoans=new Map(),availabilityState="loading",availabilityBusy=false;
- async function refreshAvailability(){if(!enabled||availabilityBusy||busy)return;availabilityBusy=true;const before=JSON.stringify([...publicLoans]);const oldState=availabilityState;try{const data=await profileApi("availability");if(!Array.isArray(data?.books))throw Error("Invalid data");publicLoans=new Map(data.books.map(b=>[b.book_id,{total:Number(b.total),lent:Number(b.lent)}]));availabilityState="ready"}catch{availabilityState="unavailable"}finally{availabilityBusy=false;if(before!==JSON.stringify([...publicLoans])||oldState!==availabilityState)ctx?.onAvailability?.()}}
+ let publicLoans=new Map(),availabilityState="loading",availabilityBusy=false,loanRevision=0;
+ async function refreshAvailability(){
+   if(!enabled||availabilityBusy||busy)return;
+   availabilityBusy=true;const before=JSON.stringify([...publicLoans]),oldState=availabilityState,who=member?.id,revision=loanRevision;
+   let namedChanged=false;
+   try{const data=await profileApi("availability");if(!Array.isArray(data?.books))throw Error("Invalid data");publicLoans=new Map(data.books.map(b=>[b.book_id,{total:Number(b.total),lent:Number(b.lent)}]));availabilityState="ready"}catch{availabilityState="unavailable"}
+   try{
+     // Use the already authorized family tables. The public API stays anonymous.
+     if(who&&member?.id===who&&!busy){
+       const [nextMembers,nextActive]=await Promise.all([all("rosita_members",{select:"id,display_name",order:"id"}),all("rosita_loans",{select:"id,record_id,copy_no,borrower,borrowed_at,returned_at",returned_at:"is.null",order:"id.desc"})]);
+       if(member?.id===who&&!busy&&loanRevision===revision){
+         namedChanged=JSON.stringify([members,loans.filter(l=>!l.returned_at)])!==JSON.stringify([nextMembers,nextActive]);
+         members=nextMembers;loans=loans.filter(l=>l.returned_at).concat(nextActive);
+       }
+     }
+   }catch{ /* Retain last authorized state when the network is unavailable. */ }
+   finally{availabilityBusy=false;if(namedChanged||before!==JSON.stringify([...publicLoans])||oldState!==availabilityState){if(namedChanged&&tab==="loans"&&!$("#page-familia")?.hidden)render();ctx?.onAvailability?.()}}
+ }
  const publicStatus=b=>publicLoans.get(b.id);
  const availability=b=>{const p=publicStatus(b);return p&&p.lent>=p.total?"lent":p&&p.lent>0?"partial":availabilityState==="ready"?"available":"unknown"};
- function publicBadge(b){const status=availability(b);return status==="lent"||status==="partial"?'<span class="family-status loan-status">'+icon("bag")+(status==="lent"?"Prestado":"Hay ejemplares prestados")+'</span>':""}
+ function loanBadge(label){return '<span class="family-status loan-status">'+icon("bag")+'<span>'+esc(label)+'</span></span>'}
+ function publicBadge(b){const status=availability(b);return status==="lent"||status==="partial"?loanBadge(status==="lent"?"Prestado":"Hay ejemplares prestados"):""}
+ function namedLoanBadge(b){
+   const active=activeFor(b);if(!active.length)return copies.some(c=>c.book_id===b.id)?"":publicBadge(b);
+   const allLent=availableFor(b).length===0,labels=[...new Set(active.map(l=>l.borrower===member.id?"vos":getName(l.borrower)))];
+   if(labels.length===1&&labels[0]==="vos")return loanBadge(allLent?"Lo tenés vos":"Tenés un ejemplar");
+   const names=new Intl.ListFormat("es-AR",{style:"long",type:"conjunction"}).format(labels);
+   return loanBadge((allLent?"Prestado a ":"Ejemplar"+(active.length>1?"es prestados a ":" prestado a "))+names);
+ }
  let profiles=null,profileMode="choose",selectedProfile=null,profileError="",profilesLoading=false;
  const profileMessages={wrong:"Ese PIN no es correcto. Volvé a intentarlo.",locked:"Por seguridad, este perfil quedó bloqueado durante 24 horas. Si necesitás ayuda, contactá a Benja.",weak:"Elegí cuatro números que no sean repetidos ni una secuencia fácil de adivinar.",taken:"Ya hay un perfil con ese nombre. Usá el que aparece en la lista o elegí otro.",quota:"Por hoy se alcanzó el límite de perfiles nuevos. Volvé a intentar mañana.",created:"Tu perfil fue creado. Elegí tu nombre e ingresá con tu PIN.",denied:"No pudimos verificar tu cuenta. Volvé a ingresar.",unavailable:"No pudimos conectar. Probá nuevamente en un momento.",session:"No pudimos iniciar la sesión. Probá nuevamente en un momento.",invalid:"Revisá el nombre y elegí un PIN de cuatro números no fáciles de adivinar."};
  async function profileApi(action,body={},token){return request("/functions/v1/rosita-profiles","POST",{action,...body},token)}
@@ -31,7 +55,7 @@
  const ready=()=>!!member;
  function notify(message){const el=$("#family-notice");if(el)el.textContent=message;ctx?.toast?.(message)}
  function storeSession(value){session=value;try{sessionStorage.removeItem(sessionKey);localStorage.removeItem(sessionKey);if(value)(remember?localStorage:sessionStorage).setItem(sessionKey,JSON.stringify(value))}catch{}}
- function reset(){storeSession(null);member=null;members=[];loans=[];reading=[];copies=[];favorites=[];genres=[];lists=[];items=[];ratings=[];ratingsReady=false;personalReady=false;tab="discover";listId="";libraryGenre="";libraryFilter="all";profileMode="choose";selectedProfile=null;profileError=""}
+ function reset(){loanRevision++;storeSession(null);member=null;members=[];loans=[];reading=[];copies=[];favorites=[];genres=[];lists=[];items=[];ratings=[];ratingsReady=false;personalReady=false;tab="discover";listId="";libraryGenre="";libraryFilter="all";profileMode="choose";selectedProfile=null;profileError=""}
  async function request(path,method="GET",body,token,extra={}){
    const headers={apikey:cfg.publishableKey,Accept:"application/json",...extra};if(body!==undefined)headers["Content-Type"]="application/json";if(token)headers.Authorization="Bearer "+token;
    const r=await fetch(cfg.url+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
@@ -49,7 +73,7 @@
    if(!session)return;const who=await db("rosita_members",{select:"id,display_name",id:"eq."+session.user_id});
    if(!Array.isArray(who)||!who.length){reset();throw Error("Tu cuenta todavía no está habilitada por el administrador familiar.")}
    const data=await Promise.all([all("rosita_members",{select:"id,display_name",order:"id"}),all("rosita_loans",{select:"id,record_id,copy_no,borrower,borrowed_at,returned_at",order:"id.desc"}),all("rosita_reading",{select:"book_id,state",order:"book_id"}),all("rosita_copies",{select:"book_id,record_id,copy_no",order:"record_id,copy_no"})]);
-   [members,loans,reading,copies]=data;member=who[0];
+   [members,loans,reading,copies]=data;member=who[0];loanRevision++;
    try{[favorites,genres,lists,items]=await Promise.all([all("rosita_favorites",{select:"book_id",order:"book_id"}),all("rosita_genres",{select:"genre",order:"genre"}),all("rosita_lists",{select:"id,name",order:"name,id"}),all("rosita_list_items",{select:"list_id,book_id",order:"list_id,book_id"})]);personalReady=true;}catch(e){personalReady=false;favorites=[];genres=[];lists=[];items=[];notify("No pudimos cargar las listas personales. Los préstamos y lecturas siguen disponibles.")}
    try{ratings=await all("rosita_ratings",{select:"book_id,stars",order:"book_id"});ratingsReady=true;}catch{ratings=[];ratingsReady=false;notify("No pudimos cargar tus valoraciones.")}
  }
@@ -64,7 +88,7 @@
  function locationText(recordId){const r=recordById(recordId);return r?ctx.locationText(r):"Ubicación pendiente"}
  function copyText(c){return locationText(c.record_id)+(copies.filter(x=>x.record_id===c.record_id).length>1?" · Ejemplar "+c.copy_no:"")}
  function date(s){try{return new Date(s).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}catch{return ""}}
- function badges(b){if(!ready())return publicBadge(b);const active=activeFor(b),state=readState(b);return (state?'<span class="family-status read-status">'+icon(state==="read"?"check":"bookmark")+stateLabels[state]+'</span>':"")+(ratingFor(b)?'<span class="family-status rating-status" aria-label="Tu valoración: '+ratingFor(b)+' de 5 estrellas">'+icon("star")+ratingFor(b)+'/5</span>':"")+(isFavorite(b)?'<span class="family-status fav-status" aria-label="Favorito">'+icon("heart")+'Favorito</span>':"")+(owned(b)?'<span class="family-status loan-status">'+icon("bag")+"Lo tenés"+'</span>':publicBadge(b))}
+ function badges(b){if(!ready())return publicBadge(b);const state=readState(b);return (state?'<span class="family-status read-status">'+icon(state==="read"?"check":"bookmark")+stateLabels[state]+'</span>':"")+(ratingFor(b)?'<span class="family-status rating-status" aria-label="Tu valoración: '+ratingFor(b)+' de 5 estrellas">'+icon("star")+ratingFor(b)+'/5</span>':"")+(isFavorite(b)?'<span class="family-status fav-status" aria-label="Favorito">'+icon("heart")+'Favorito</span>':"")+namedLoanBadge(b)}
  function favoriteButton(b){if(!ready()||!personalReady)return "";const f=isFavorite(b);return '<button type="button" class="favorite-btn'+(f?' is-favorite':'')+'" data-family-action="favorite" data-book="'+esc(b.id)+'" aria-pressed="'+f+'" aria-label="'+esc((f?'Quitar de favoritos: ':'Añadir a favoritos: ')+b.title)+'" title="'+(f?'Quitar de favoritos':'Marcar favorito')+'">'+icon("heart")+'</button>'}
  const ratingLabels=["No me gustó","Me decepcionó","Estuvo bien","Me gustó mucho","Me encantó"];
  function ratingControl(b){
@@ -73,7 +97,7 @@
    return '<div class="rating-panel"><h4>¿Qué te pareció?</h4><div class="rating-stars" role="group" aria-label="Tu valoración de '+esc(b.title)+'">'+[1,2,3,4,5].map(n=>'<button type="button" class="rating-star'+(n<=value?' filled':'')+'" data-family-action="rate" data-book="'+esc(b.id)+'" data-stars="'+n+'" aria-label="'+n+(n===1?' estrella':' estrellas')+' · '+ratingLabels[n-1]+'" aria-pressed="'+(n===value)+'">'+icon("star")+'</button>').join("")+'</div><div class="rating-caption"><span>'+ (value?esc(ratingLabels[value-1])+' · '+value+'/5':'Sin valorar')+'</span>'+(value?'<button type="button" class="link-button" data-family-action="rate" data-book="'+esc(b.id)+'" data-stars="0">Quitar valoración</button>':'')+'</div></div>';
  }
  function detail(b){
-   if(!enabled)return "";if(!ready())return '<div class="detail-account-note"><a href="#familia" data-action="family-login">Ingresá a tu biblioteca</a> para valorar este libro o registrar un préstamo.</div>';
+   if(!enabled)return "";if(!ready())return '<div class="detail-account-note"><a href="#familia" data-action="family-login">Ingresá a tu biblioteca</a> para '+(availability(b)==="lent"||availability(b)==="partial"?"ver quién tiene el ejemplar, ":"")+'valorar este libro o registrar un préstamo.</div>';
    const active=activeFor(b),state=readState(b),avail=availableFor(b);
    const activeMarkup=active.map(l=>'<div class="family-loan-info"><div><strong>'+(l.borrower===member.id?"Lo tenés vos":"Lo tiene "+esc(getName(l.borrower)))+'</strong><p>'+esc(copyText(l))+' · Desde '+esc(date(l.borrowed_at))+'</p></div>'+(l.borrower===member.id?'<button type="button" class="secondary-btn" data-family-action="return" data-loan="'+l.id+'">Devolver</button>':"")+'</div>').join("");
    const loanForm=avail.length?'<form class="family-loan-form" data-family-form="loan"><input type="hidden" name="book_id" value="'+esc(b.id)+'"><label>Ejemplar<select name="copy">'+avail.map(c=>'<option value="'+esc(optionValue(c))+'">'+esc(copyText(c))+'</option>').join("")+'</select></label><button class="primary-btn" type="submit">'+icon("bag")+'Registrar préstamo</button></form>':(active.length?'<p class="family-help">No hay otro ejemplar disponible.</p>':'<p class="family-help">El catálogo no individualiza este ejemplar; no se puede prestar todavía.</p>');

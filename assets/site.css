@@ -56,7 +56,7 @@ h2{font:normal 30px/1.2 var(--serif);letter-spacing:-.025em}
 .notice{grid-column:1/-1;padding:42px;text-align:center;border:1px solid var(--line);background:var(--white)}.notice p{margin-bottom:14px;color:var(--muted)}.notice h2{margin-bottom:12px}
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:12px}.footer-inner{max-width:1392px;padding:0 48px;display:flex;justify-content:space-between;gap:12px;margin:0 auto}.footer-brand{font:16px var(--serif);color:var(--green)}
 .subhead{padding:42px 0 25px;border-bottom:1px solid var(--line);margin-bottom:26px}.subhead h1{font-size:clamp(40px,5vw,68px)}.subhead p{color:var(--muted);margin-top:13px;max-width:760px}.map-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-.map-card{min-width:0}.map-card h3{font:24px var(--serif);margin-bottom:2px}.map-card p{font-size:12px;color:var(--muted);margin-bottom:13px;min-height:36px}.cabinet{display:grid;position:relative;gap:5px;padding:7px;background:#79513b;border:1px solid #513827;box-shadow:3px 5px 0 #4c382819;border-radius:2px}.cabinet.A{background:#b99469;border:0;padding:0 4px 4px;gap:5px}.cabinet.A .shelf-row{border:0;border-bottom:4px solid #79513b}.cabinet.C{background:#533823;border-color:#3b2a1e}
+.map-card{min-width:0}.map-card h3{font:24px var(--serif);margin-bottom:2px}.map-card p{font-size:12px;color:var(--muted);margin-bottom:13px;min-height:36px}.cabinet{display:grid;position:relative;gap:5px;padding:7px;background:#79513b;border:1px solid #513827;box-shadow:3px 5px 0 #4c382819;border-radius:2px}.cabinet.A{background:#b99469;border:0;padding:0 4px 4px;gap:5px}.cabinet.A .shelf-row{border:0;border-bottom:4px solid #79513b}.cabinet.B{background:#533823;border-color:#3b2a1e}
 .shelf-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:#392d24;position:relative;min-height:49px;isolation:isolate}.shelf-row::before{content:attr(data-shelf);position:absolute;top:3px;left:4px;color:#fff;font-size:9px;z-index:2;pointer-events:none;text-shadow:0 1px 2px #000}
 .shelf-sector{position:relative;overflow:hidden;padding:0;border:1px solid transparent;display:flex;gap:2px;align-items:flex-end;justify-content:center;background:#554333;min-width:0;min-height:49px;transition:background .18s}
 .shelf-sector .spine{height:var(--h);flex:1;max-width:12px;background:var(--color);border-right:1px solid #0003;border-top:1px solid #fff4;position:relative;opacity:.7}.shelf-sector .spine::after{content:"";height:1px;position:absolute;left:1px;right:1px;top:7px;background:#ffe7ab99;box-shadow:0 2px #ffe7ab66}
@@ -152,8 +152,8 @@ h2{font-size:1.8rem;line-height:1.25}
 .map-card p{font-size:.8rem;margin:0;min-height:0;line-height:1.35}
 .cabinet-hit{color:#533c16;background:#f3d991;border:1px solid #dec17a;font-size:.75rem;padding:.25rem .45rem;border-radius:2px;line-height:1.25;text-align:center;flex:none}
 .cabinet{padding:10px 8px 13px;gap:6px;border-radius:1px;background:#99734e;box-shadow:3px 3px 0 #60462c22;position:relative;isolation:isolate;border:2px solid #745335}
-.cabinet.B{border-top:8px solid #a57d53;border-bottom:10px solid #a57d53}
-.cabinet.C{background:#886247;border:5px solid #624631;border-top:13px double #65482f;border-bottom:12px solid #65482f}
+.cabinet.C{border-top:8px solid #a57d53;border-bottom:10px solid #a57d53}
+.cabinet.B{background:#886247;border:5px solid #624631;border-top:13px double #65482f;border-bottom:12px solid #65482f}
 .cabinet.A{padding:0 0 6px;background:none;border:0;box-shadow:none;gap:8px}
 .cabinet.A .shelf-row{border:0;border-bottom:5px solid #98714b;box-shadow:1px 3px 1px #65452524}
 .shelf-row{grid-template-columns:1.5rem repeat(3,minmax(0,1fr));gap:0;min-height:50px;background:#574030;align-items:stretch}
@@ -619,3 +619,55 @@ footer{font-size:.8rem}
 @font-face{font-family:"Caveat";src:url("fonts/caveat-latin.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
 .book-note.handwritten-note{border:1px solid #d3c7b2;border-left:3px solid #b69b71;background:#f6efdf;padding:1rem clamp(.9rem,3vw,1.65rem);max-width:42rem;border-radius:1px}
 .book-note.handwritten-note p{font:400 1.85rem/1.13 "Caveat","Bradley Hand","Segoe Print",cursive;color:#3e453d;letter-spacing:.015em;margin:.6rem 0 .7rem;overflow-wrap:anywhere}
+
+
+/* One optical centre for every cover, regardless of its ornament or context.
+   Cover lettering is decorative; the adjoining real title follows text zoom. */
+.jacket,.jacket.v1,.jacket.v2{
+  container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto minmax(0,1fr);
+  justify-items:center;align-items:center;justify-content:center;
+  padding:9px 10px 9px 14px;gap:4px;text-align:center;
+}
+.jacket::after,.jacket.v1::after,.jacket.v2::after{inset:7px 6px 7px 10px}
+.jacket.v1::after{border-width:1px 0}
+.jacket-emblem,.jacket-author,.jacket-title{width:100%;min-width:0;text-align:center;justify-self:center}
+.jacket-emblem{align-self:center}
+.jacket-emblem .icon{display:block;width:min(25cqw,30px);height:min(25cqw,30px)}
+.jacket-title,.jacket.v1 .jacket-title,.jacket.v2 .jacket-title{
+  display:block;font-size:min(18px,calc(var(--cover-title-fit,14) * 1cqw));
+  line-height:1.14;letter-spacing:-.015em;overflow:visible;
+  overflow-wrap:anywhere;hyphens:auto;text-wrap:balance;max-height:none;
+}
+.jacket-author{
+  display:block;font-size:min(9px,calc(var(--cover-author-fit,7.2) * 1cqw));
+  line-height:1.2;letter-spacing:.045em;overflow:visible;overflow-wrap:anywhere;
+  align-self:center;text-wrap:balance;max-height:none;
+}
+.jacket-author:empty{display:none}
+.list-view .jacket,.list-view .jacket.v1,.list-view .jacket.v2{
+  padding:5px 6px 5px 9px;grid-template-rows:1fr;gap:0;
+}
+.list-view .jacket-title,.list-view .jacket-author,.list-view .jacket::after{display:none}
+.list-view .jacket-emblem .icon{width:min(70cqw,28px);height:min(70cqw,28px)}
+.detail-top .jacket,.detail-top .jacket.v1,.detail-top .jacket.v2{width:min(90%,116px)}
+.rosita-cover .jacket,.rosita-cover .jacket.v1,.rosita-cover .jacket.v2{
+  width:100%;padding:6px 6px 6px 9px;gap:2px
+}
+.rosita-cover .jacket::after,.rosita-cover .jacket.v1::after,.rosita-cover .jacket.v2::after{inset:4px 3px 4px 6px}
+.rosita-cover .jacket-title{font-size:min(16px,calc(var(--cover-title-fit,14) * 1cqw))}
+.mini-cover .jacket,.mini-cover .jacket.v1,.mini-cover .jacket.v2{
+  width:100%;padding:5px 5px 5px 8px;grid-template-rows:1fr;gap:0;
+}
+.mini-cover .jacket-title{font-size:min(12px,calc(var(--cover-title-fit,14) * 1cqw));letter-spacing:0}
+.mini-cover .jacket-author,.mini-cover .jacket-emblem{display:none}
+.mini-cover,.rosita-cover{display:grid;place-items:center}
+@media(max-width:760px){
+  .rosita-cover .jacket,.rosita-cover .jacket.v1,.rosita-cover .jacket.v2{grid-template-rows:minmax(0,1fr) auto minmax(0,1fr)}
+  .rosita-cover .jacket-author{display:block}
+}
+.family-status{min-width:0;max-width:100%;align-items:center}
+.loan-status>span{min-width:0;overflow-wrap:anywhere}
+.loan-status .icon{flex:none}
+.locate-btn,.favorite-btn,.view-switch button,.close,.rating-star{display:inline-grid;place-items:center}
+.locate-btn .icon,.favorite-btn .icon,.view-switch .icon,.close .icon,.rating-star .icon{display:block;margin:0}

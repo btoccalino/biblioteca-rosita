@@ -15,8 +15,8 @@
   const plural = (n,s,p=s+"s") => n===1?s:p;
   const libraries = {
     A:{name:"Biblioteca A",room:"Entre las dos habitaciones",sub:"Estantes empotrados en la pared",total:6},
-    B:{name:"Biblioteca B",room:"Living",sub:"Mueble de madera · Allende, Bonelli, Galeano y Grisham",total:5},
-    C:{name:"Biblioteca C",room:"Living",sub:"Mueble clásico · ediciones antiguas",total:5}
+    B:{name:"Biblioteca B",room:"Living, lado izquierdo",sub:"Izquierda · Mueble clásico, ediciones antiguas",total:5},
+    C:{name:"Biblioteca C",room:"Living, lado derecho",sub:"Derecha · Allende, Bonelli, Galeano y Grisham",total:5}
   };
   const colors = [["#344f44","#f5e6c3"],["#803d35","#f5e7d0"],["#c7ae77","#342b1b"],["#48566b","#f0e7d1"],["#d3c3a2","#342c24"],["#765448","#fff0dc"],["#4d5940","#f3e6c8"],["#9c6444","#fff4db"],["#3e4544","#f5e6c3"]];
   const spineColors = ["#b6a37f","#9f5847","#75836b","#b7b18a","#d5cdb3","#435b70","#7d4543","#a88043","#685b4b"];
@@ -31,7 +31,8 @@
   const matching=(r,lib,shelf,area)=>r.library===lib&&r.shelf===shelf&&sectorAreas(r.sector).includes(area);
   function locationText(r){return libraryName(r.library)+" · "+libraries[r.library].room+" · Estante "+r.shelf+" · "+r.sector}
   function libraryName(l){return libraries[l]?.name||"Biblioteca "+l}
-  function firstLocation(b){return b.locations[0]}
+  function compareLocation(a,b){return cmp(a.library,b.library)||a.shelf-b.shelf||cmp(a.id.slice(0,-3),b.id.slice(0,-3))||a.order-b.order||cmp(a.id,b.id)}
+  function firstLocation(b){return b.locations.reduce((first,r)=>compareLocation(r,first)<0?r:first)}
   function groupRecords(){
     const groups=new Map();
     for(const r of records){
@@ -54,7 +55,10 @@
     const motif=g.includes("romance")?"heart":g.includes("ciencia")?"science":g.includes("historia")||g.includes("economía")?"column":g.includes("aventura")||g.includes("fantasía")?"compass":g.includes("poesía")||g.includes("cuento")?"feather":g.includes("suspenso")?"search":"book";
     const palette=motif==="heart"?1:motif==="science"?3:motif==="column"?2:motif==="compass"?6:motif==="feather"?7:motif==="search"?8:h%colors.length;
     const [bg,fg]=colors[palette];
-    return '<span class="jacket v'+(h%3)+'" style="--jacket:'+bg+';--jacket-text:'+fg+'" aria-hidden="true"><span class="jacket-emblem">'+icon(motif)+'</span><span class="jacket-title">'+esc(b.title)+'</span><span class="jacket-author">'+esc(b.author==="Sin identificar"?"":b.author)+'</span></span>'
+    // Decorative covers scale with their own face, not with viewport or root font size.
+    const titleFit=b.title.length>85?8.8:b.title.length>65?10:b.title.length>45?11.5:b.title.length>30?13:b.title.length>20?14.5:16;
+    const authorFit=b.author.length>35?5.4:b.author.length>23?6.2:7.2;
+    return '<span class="jacket v'+(h%3)+'" style="--jacket:'+bg+';--jacket-text:'+fg+';--cover-title-fit:'+titleFit+';--cover-author-fit:'+authorFit+'" aria-hidden="true"><span class="jacket-emblem">'+icon(motif)+'</span><span class="jacket-title">'+esc(b.title)+'</span><span class="jacket-author">'+esc(b.author==="Sin identificar"?"":b.author)+'</span></span>'
   }
   function lengthLabel(b){return b.length==="unknown"?"":'<span class="length-label" title="Estimación de la obra: '+lengthRanges[b.length]+'">'+icon("clock")+lengthNames[b.length]+'</span>'}
   function addButton(b){const selected=Object.hasOwn(saved,b.id);return '<button type="button" data-action="toggle" data-id="'+esc(b.id)+'" class="add-btn'+(selected?" selected":"")+'" aria-pressed="'+selected+'" aria-label="'+esc((selected?"Quitar de Para pedir: ":"Guardar para pedir prestado: ")+b.title)+'">'+icon(selected?"check":"plus")+'<span>'+(selected?"En tu lista":"Quiero pedirlo")+'</span></button>'}
@@ -69,7 +73,7 @@
   function renderFacets(){
     const options={
       genre:[["","Todos los géneros"],...[...new Set(books.map(b=>b.genre).filter(Boolean))].sort(cmp).map(g=>[g,g])],
-      library:[["","Todas las bibliotecas"],["A","A · Entre habitaciones"],["B","B · Living"],["C","C · Living"]],
+      library:[["","Todas las bibliotecas"],["A","A · Entre habitaciones"],["B","B · Living, izquierda"],["C","C · Living, derecha"]],
       length:[["","Cualquier longitud"],["short","Breve · hasta 150 pág."],["medium","Media · 151–350 pág."],["long","Extensa · más de 350 pág."],["unknown","Sin estimación"]]
     };
     for(const [id,opts] of Object.entries(options)){
@@ -86,7 +90,7 @@
       if(sort==="title")return pending||cmp(a.title,b.title)||cmp(a.author,b.author);
       if(sort==="author")return pending||cmp(a.author,b.author)||cmp(a.title,b.title);
       if(sort==="length"){const rank={short:0,medium:1,long:2,unknown:3};return rank[a.length]-rank[b.length]||cmp(a.title,b.title)}
-      if(sort==="location")return cmp(firstLocation(a).id,firstLocation(b).id);
+      if(sort==="location")return compareLocation(firstLocation(a),firstLocation(b));
       const ar=a.feature===-1?100:a.feature,br=b.feature===-1?100:b.feature;
       return pending||ar-br||cmp(a.title,b.title)||cmp(a.author,b.author);
     });
@@ -128,14 +132,14 @@
   function openDetail(id){
     const b=byId.get(id);if(!b)return;
     const descr=b.description?(b.descriptionType==="orientative"?'<span class="description-label">Información orientativa</span>':"")+esc(b.description):'<span class="note">Descripción todavía pendiente.</span>';
-    const locations=b.locations.map(r=>'<div class="location-item"><div><strong>'+esc(libraryName(r.library)+' · '+libraries[r.library].room+' · Estante '+r.shelf)+'</strong><p>'+esc(r.sector)+(r.copies&&r.copies>1?" · "+r.copies+" ejemplares registrados":"")+(r.confidence!=="Alta"?" · Identificación por confirmar":"")+'</p></div><button class="secondary-btn" data-action="locate-record" data-id="'+esc(r.id)+'">Ver mapa</button></div>').join("");
+    const locations=[...b.locations].sort(compareLocation).map(r=>'<div class="location-item"><div><strong>'+esc(libraryName(r.library)+' · '+libraries[r.library].room+' · Estante '+r.shelf)+'</strong><p>'+esc(r.sector)+(r.copies&&r.copies>1?" · "+r.copies+" ejemplares registrados":"")+(r.confidence!=="Alta"?" · Identificación por confirmar":"")+'</p></div><button class="secondary-btn" data-action="locate-record" data-id="'+esc(r.id)+'">Ver mapa</button></div>').join("");
     $("#detail-content").innerHTML='<div class="detail-top"><div class="cover-button">'+cover(b)+'</div><div><p class="author">'+esc(b.author)+'</p><h2 id="detail-title">'+esc(b.title)+'</h2><div class="book-meta"><span>'+esc(b.genre)+'</span>'+(family?.badges(b)||"")+(b.confidence!=="Alta"?'<span class="uncertain">Identificación por confirmar</span>':"")+'</div><p class="detail-length">'+icon("clock")+' '+esc(lengthRanges[b.length])+(b.length!=="unknown"?' <small>· aprox.</small>':'')+'</p><div class="detail-desc">'+descr+'</div></div></div>'+noteForBook(b)+'<div class="detail-actions"><div class="seek-action">'+addButton(b)+'</div><button class="secondary-btn" data-action="locate" data-id="'+esc(b.id)+'">Ubicar</button></div>'+(family?.detail(b)||'')+'<details class="detail-locations"><summary>Ubicación de los ejemplares</summary>'+locations+'</details>';
     const dialog=$("#detail-dialog");if(!dialog.open)dialog.showModal();
     dialog.dataset.book=id;
   }
   function closeDetail(){if($("#detail-dialog").open)$("#detail-dialog").close()}
   function actionLocation(b,recordId){
-    located=recordId?[recById.get(recordId)].filter(Boolean):b.locations;
+    located=recordId?[recById.get(recordId)].filter(Boolean):[...b.locations].sort(compareLocation);
     const r=located[0];
     selectedSector=r?{lib:r.library,shelf:r.shelf,area:sectorAreas(r.sector)[0]}:null;closeDetail();navigate("bibliotecas");renderLibraries();
   }
@@ -164,7 +168,7 @@
     if(loading)return;
     renderMap($("#browser-map"),located||selectedRecords().map(x=>x.record));
     if(!selectedSector){$("#shelf-results").innerHTML='<p class="shelf-empty">Tocá cualquier sector de un estante para ver los títulos que se registraron allí.</p>';return}
-    const {lib,shelf,area}=selectedSector,rows=records.filter(r=>matching(r,lib,shelf,area)).sort((a,b)=>cmp(a.id,b.id));
+    const {lib,shelf,area}=selectedSector,rows=records.filter(r=>matching(r,lib,shelf,area)).sort(compareLocation);
     const ids=new Set(rows.map(r=>r.id));const bs=books.filter(b=>b.locations.some(r=>ids.has(r.id))).sort((a,b)=>cmp(a.title,b.title));
     $("#shelf-results").innerHTML='<section class="shelf-results"><div class="shelf-header"><h2>'+esc(libraryName(lib)+' · '+libraries[lib].room+' · Estante '+shelf+' · '+area)+'</h2><button class="link-button" data-action="browse-sector">Ver en el catálogo</button></div>'+(located?'<p class="selection-note" style="margin:0 0 12px">Ubicación de la ficha buscada resaltada en amarillo. <button class="link-button" data-action="clear-locate">Volver a Para pedir</button></p>':"")+(bs.length?'<div class="location-list">'+bs.map(b=>'<div class="location-item"><div><button class="book-title" data-action="detail" data-id="'+esc(b.id)+'">'+esc(b.title)+'</button><p>'+esc(b.author)+' · '+esc(b.locations.filter(r=>ids.has(r.id)).map(r=>r.sector).join("; "))+'</p><div class="book-meta">'+(family?.badges(b)||"")+'</div></div>'+addButton(b)+'</div>').join("")+'</div>':'<p class="shelf-empty">Este sector todavía no tiene libros registrados. Puede contener libros que no se pudieron fotografiar o identificar.</p>')+'</section>';
   }
@@ -175,7 +179,7 @@
     const done=picks.filter(p=>p.done).length;
     $("#selection-intro").textContent=n+" "+plural(n,"libro","libros")+" para pedir · "+done+" "+plural(done,"encontrado","encontrados")+".";
     const groups={};
-    picks.sort((a,b)=>cmp(a.record.id,b.record.id)).forEach(p=>{const l=p.record.library,s=p.record.shelf;(groups[l]??={});(groups[l][s]??=[]).push(p)});
+    picks.sort((a,b)=>compareLocation(a.record,b.record)).forEach(p=>{const l=p.record.library,s=p.record.shelf;(groups[l]??={});(groups[l][s]??=[]).push(p)});
     const html='<div class="selection-summary"><h2>Libros que querés pedir</h2><div class="summary-actions"><button class="secondary-btn" data-action="copy-list">'+icon("copy")+'Copiar lista</button><button class="secondary-btn" data-action="print">'+icon("print")+'Imprimir</button></div></div>'+(family?.batch(picks)||"")+'<div id="selection-map"></div><div class="selection-groups">'+Object.entries(groups).map(([lib,shelves])=>'<section class="pick-group"><h3>'+libraryName(lib)+' <span class="room-inline">'+libraries[lib].room+'</span></h3>'+Object.entries(shelves).map(([shelf,ps])=>'<h4>Estante '+shelf+'</h4>'+ps.map(({book,record,done})=>'<div class="pick-row"><input type="checkbox" data-action="found" data-id="'+esc(book.id)+'" aria-label="Marcar '+esc(book.title)+' como encontrado" '+(done?"checked":"")+'><div class="'+(done?"done":"")+'"><button class="book-title" data-action="detail" data-id="'+esc(book.id)+'">'+esc(book.title)+'</button><p>'+esc(book.author)+' · '+esc(record.sector)+(record.confidence!=="Alta"?" · Por confirmar":"")+'</p><div class="book-meta">'+(family?.badges(book)||"")+'</div>'+(book.locations.length>1?'<label class="author">Elegir ejemplar: <select data-action="choose-copy" data-id="'+esc(book.id)+'">'+book.locations.map(r=>'<option value="'+esc(r.id)+'" '+(record.id===r.id?"selected":"")+'>'+esc(locationText(r))+'</option>').join("")+'</select></label>':"")+'</div><button class="remove" data-action="toggle" data-id="'+esc(book.id)+'">Quitar</button></div>').join("")).join("")+'</section>').join("")+'</div><p class="selection-note">Esta lista se guarda en este navegador y no reserva ejemplares.</p>';
     $("#selection-content").innerHTML=html;renderMap($("#selection-map"),picks.map(p=>p.record),false);
   }
@@ -190,7 +194,7 @@
   function sync(){persist();if(pageName==="catalogo")renderCatalog();if(pageName==="rosita")renderRosita();if(pageName==="bibliotecas")renderLibraries();if(pageName==="seleccion")renderSelection();if(pageName==="familia")family?.render();if($("#detail-dialog").open)openDetail($("#detail-dialog").dataset.book)}
   function toggle(id){const b=byId.get(id);if(!b)return;if(Object.hasOwn(saved,id)){delete saved[id];toast("Quitado de tu lista")}else{let r=firstLocation(b);if(pageName==="bibliotecas"&&selectedSector)r=b.locations.find(x=>matching(x,selectedSector.lib,selectedSector.shelf,selectedSector.area))||r;saved[id]={location:r.id,done:false};toast("Guardado en Para pedir")}sync()}
   function reset(){locationFilter=null;quick="";$("#search").value="";$("#genre").value="";$("#library").value="";$("#length").value="";$("#sort").value="recommended";page=1;renderCatalog()}
-  async function copyList(){const picks=selectedRecords().sort((a,b)=>cmp(a.record.id,b.record.id));const text="Para pedir · Biblioteca de Rosita\n\n"+picks.map(p=>(p.done?"✓ ":"• ")+p.book.title+" — "+p.book.author+"\n  "+locationText(p.record)).join("\n");try{await navigator.clipboard.writeText(text);toast("Lista copiada")}catch{const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();toast(ok?"Lista copiada":"No se pudo copiar. Usá Imprimir.")}}
+  async function copyList(){const picks=selectedRecords().sort((a,b)=>compareLocation(a.record,b.record));const text="Para pedir · Biblioteca de Rosita\n\n"+picks.map(p=>(p.done?"✓ ":"• ")+p.book.title+" — "+p.book.author+"\n  "+locationText(p.record)).join("\n");try{await navigator.clipboard.writeText(text);toast("Lista copiada")}catch{const ta=document.createElement("textarea");ta.value=text;document.body.append(ta);ta.select();const ok=document.execCommand("copy");ta.remove();toast(ok?"Lista copiada":"No se pudo copiar. Usá Imprimir.")}}
   document.addEventListener("click",e=>{
     const btn=e.target.closest("[data-action]");if(!btn)return;
     const a=btn.dataset.action,id=btn.dataset.id,b=byId.get(id);
@@ -217,7 +221,7 @@
   $("#filter-toggle").addEventListener("click",()=>{const button=$("#filter-toggle"),expanded=button.getAttribute("aria-expanded")==="true";button.setAttribute("aria-expanded",!expanded);$("#advanced-filters").classList.toggle("open",!expanded)});
   $("#grid-button").addEventListener("click",()=>{view="grid";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});$("#list-button").addEventListener("click",()=>{view="list";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});
   $("#close-detail").addEventListener("click",closeDetail);$("#detail-dialog").addEventListener("click",e=>{if(e.target===$("#detail-dialog"))closeDetail()});
-  Promise.all([fetch("data/catalogo.json?v=4").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=2").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/rosita.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions,rosita])=>{
+  Promise.all([fetch("data/catalogo.json?v=5").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=2").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/rosita.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions,rosita])=>{
     lengthData=lengths.bands||{};descriptionData=descriptions.entries||{};rositaData=rosita||{};
     records=data.records.filter(r=>r.id&&libraries[r.library]&&r.shelf>=1&&r.shelf<=libraries[r.library].total);
     groupRecords();
