@@ -12,7 +12,7 @@ En Settings > Pages, elegir **Deploy from a branch**, la rama principal y **/ (r
 
 ## Datos
 
-`data/catalogo.json` contiene una exportación pública del catálogo fotografiado. Son 613 registros físicos (incluidas colecciones y 15 registros por identificar). Las fichas agrupan títulos y autores coincidentes, pero conservan sus ubicaciones individuales. La cantidad de ejemplares de algunas colecciones es desconocida.
+`data/catalogo.json` contiene una exportación pública del catálogo fotografiado y de los ejemplares incorporados posteriormente. Son 639 registros físicos (incluidas colecciones y 15 registros por identificar). Las fichas agrupan títulos y autores coincidentes, pero conservan sus ubicaciones individuales. La cantidad de ejemplares de algunas colecciones es desconocida. Los 26 nuevos ejemplares sin estante confirmado usan el código P y estante 0; no forman parte de una cuarta biblioteca.
 
 Campos permitidos por registro: `id`, `title`, `author`, `library`, `shelf`, `sector`, `category`, `genre`, `description`, `confidence`, `copies`, `order`. No se publican el score privado, estado de lectura, notas personales, referencias a fotos ni enlaces al documento maestro. Mantener estos datos en la planilla privada y actualizar solamente el JSON público. Las descripciones ampliadas se cargan desde data/descripciones.json: 364 fichas con sinopsis específicas y 228 con información orientativa cuando falta una identificación o sinopsis segura. Las notas orientativas no pretenden describir una trama confirmada, y no se inventan portadas de ediciones. El orden relativo es orientativo.
 

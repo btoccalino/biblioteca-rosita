@@ -30,7 +30,7 @@ function makeEnv(mobile,privateEnabled=false){
 (async()=>{
  for(const mobile of [false,true]){
  const e=makeEnv(mobile),$=e.$;await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.match($("#result-count").textContent,/592 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
+ assert.match($("#result-count").textContent,/615 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
  e.route("#catalogo");const scrollCount=e.scrolls.length;assert.equal(e.clickLogo(),true);assert.equal(e.scrolls.length,scrollCount+1);assert.equal(e.scrolls.at(-1).top,0);
  e.route("#bibliotecas");assert.equal(e.clickLogo(),true);assert.equal(e.location.hash,"catalogo");e.route("#catalogo");assert.equal($("#page-catalogo").hidden,false);assert.equal(e.scrolls.at(-1).top,0);
  e.input("#search","metamorfosis");assert.equal($("#result-count").textContent,"1 libro");assert.match($("#books").innerHTML,/Breve/);
@@ -49,6 +49,13 @@ function makeEnv(mobile,privateEnabled=false){
  assert.match(map,/Derecha · Allende, Bonelli, Galeano y Grisham/);
  assert.equal(records.find(r=>r.id==="C01-01-01").library,"B");
  assert.equal(records.find(r=>r.id==="B01-01-01").library,"C");
+ e.route("#catalogo");e.input("#search","informe de brodie");assert.equal($("#result-count").textContent,"1 libro");
+ e.click("detail",{id:"P-025"});assert.match($("#detail-content").innerHTML,/Ubicación pendiente de confirmar/);
+ e.click("locate",{id:"P-025"});assert.equal($("#detail-dialog").open,true);
+ e.click("toggle",{id:"P-025"});e.route("#seleccion");assert.match($("#selection-content").innerHTML,/Ubicación pendiente/);assert.match($("#selection-map").innerHTML,/1 ejemplar sin estante confirmado/);
+ e.click("toggle",{id:"P-025"});e.route("#catalogo");e.change("#length","");e.input("#search","asesinato en el orient express");assert.equal($("#result-count").textContent,"1 libro");
+ e.click("detail",{id:"C01-02-09"});assert.match($("#detail-content").innerHTML,/Biblioteca B/);assert.match($("#detail-content").innerHTML,/Ubicación pendiente de confirmar/);
+ e.route("#bibliotecas");
  e.click("locate-record",{id:"C01-01-01"});assert.match($("#shelf-results").innerHTML,/Biblioteca B · Living, lado izquierdo/);
  e.click("locate-record",{id:"B01-01-01"});assert.match($("#shelf-results").innerHTML,/Biblioteca C · Living, lado derecho/);
  assert.equal(e.window.rositaFamily.enabled,false); e.route("#familia");assert.equal($("#page-familia").hidden,true);

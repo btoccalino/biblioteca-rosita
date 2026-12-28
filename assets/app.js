@@ -29,8 +29,9 @@
   function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("visible");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("visible"),2400)}
   function sectorAreas(s){const a=fold(s);const result=[];if(a.includes("izquierda")) result.push("izquierda");if(a.includes("centro"))result.push("centro");if(a.includes("derecha"))result.push("derecha");return result.length?result:["izquierda","centro","derecha"]}
   const matching=(r,lib,shelf,area)=>r.library===lib&&r.shelf===shelf&&sectorAreas(r.sector).includes(area);
-  function locationText(r){return libraryName(r.library)+" · "+libraries[r.library].room+" · Estante "+r.shelf+" · "+r.sector}
-  function libraryName(l){return libraries[l]?.name||"Biblioteca "+l}
+  const hasLocation=r=>Object.hasOwn(libraries,r.library);
+  function locationText(r){if(!hasLocation(r))return "Ubicación pendiente de confirmar";return libraryName(r.library)+" · "+libraries[r.library].room+" · Estante "+r.shelf+" · "+r.sector}
+  function libraryName(l){return libraries[l]?.name||"Ubicación pendiente"}
   function compareLocation(a,b){return cmp(a.library,b.library)||a.shelf-b.shelf||cmp(a.id.slice(0,-3),b.id.slice(0,-3))||a.order-b.order||cmp(a.id,b.id)}
   function firstLocation(b){return b.locations.reduce((first,r)=>compareLocation(r,first)<0?r:first)}
   function groupRecords(){
@@ -73,7 +74,7 @@
   function renderFacets(){
     const options={
       genre:[["","Todos los géneros"],...[...new Set(books.map(b=>b.genre).filter(Boolean))].sort(cmp).map(g=>[g,g])],
-      library:[["","Todas las bibliotecas"],["A","A · Entre habitaciones"],["B","B · Living, izquierda"],["C","C · Living, derecha"]],
+      library:[["","Todas las bibliotecas"],["A","A · Entre habitaciones"],["B","B · Living, izquierda"],["C","C · Living, derecha"],["P","Ubicación pendiente"]],
       length:[["","Cualquier longitud"],["short","Breve · hasta 150 pág."],["medium","Media · 151–350 pág."],["long","Extensa · más de 350 pág."],["unknown","Sin estimación"]]
     };
     for(const [id,opts] of Object.entries(options)){
@@ -132,15 +133,16 @@
   function openDetail(id){
     const b=byId.get(id);if(!b)return;
     const descr=b.description?(b.descriptionType==="orientative"?'<span class="description-label">Información orientativa</span>':"")+esc(b.description):'<span class="note">Descripción todavía pendiente.</span>';
-    const locations=[...b.locations].sort(compareLocation).map(r=>'<div class="location-item"><div><strong>'+esc(libraryName(r.library)+' · '+libraries[r.library].room+' · Estante '+r.shelf)+'</strong><p>'+esc(r.sector)+(r.copies&&r.copies>1?" · "+r.copies+" ejemplares registrados":"")+(r.confidence!=="Alta"?" · Identificación por confirmar":"")+'</p></div><button class="secondary-btn" data-action="locate-record" data-id="'+esc(r.id)+'">Ver mapa</button></div>').join("");
+    const locations=[...b.locations].sort(compareLocation).map(r=>!hasLocation(r)?'<div class="location-item"><div><strong>Ubicación pendiente de confirmar</strong><p>Ejemplar incorporado fuera de los estantes fotografiados.</p></div></div>':'<div class="location-item"><div><strong>'+esc(libraryName(r.library)+' · '+libraries[r.library].room+' · Estante '+r.shelf)+'</strong><p>'+esc(r.sector)+(r.copies&&r.copies>1?" · "+r.copies+" ejemplares registrados":"")+(r.confidence!=="Alta"?" · Identificación por confirmar":"")+'</p></div><button class="secondary-btn" data-action="locate-record" data-id="'+esc(r.id)+'">Ver mapa</button></div>').join("");
     $("#detail-content").innerHTML='<div class="detail-top"><div class="cover-button">'+cover(b)+'</div><div><p class="author">'+esc(b.author)+'</p><h2 id="detail-title">'+esc(b.title)+'</h2><div class="book-meta"><span>'+esc(b.genre)+'</span>'+(family?.badges(b)||"")+(b.confidence!=="Alta"?'<span class="uncertain">Identificación por confirmar</span>':"")+'</div><p class="detail-length">'+icon("clock")+' '+esc(lengthRanges[b.length])+(b.length!=="unknown"?' <small>· aprox.</small>':'')+'</p><div class="detail-desc">'+descr+'</div></div></div>'+noteForBook(b)+'<div class="detail-actions"><div class="seek-action">'+addButton(b)+'</div><button class="secondary-btn" data-action="locate" data-id="'+esc(b.id)+'">Ubicar</button></div>'+(family?.detail(b)||'')+'<details class="detail-locations"><summary>Ubicación de los ejemplares</summary>'+locations+'</details>';
     const dialog=$("#detail-dialog");if(!dialog.open)dialog.showModal();
     dialog.dataset.book=id;
   }
   function closeDetail(){if($("#detail-dialog").open)$("#detail-dialog").close()}
   function actionLocation(b,recordId){
-    located=recordId?[recById.get(recordId)].filter(Boolean):[...b.locations].sort(compareLocation);
-    const r=located[0];
+    const known=(recordId?[recById.get(recordId)].filter(Boolean):[...b.locations].sort(compareLocation)).filter(hasLocation);
+    if(!known.length){openDetail(b.id);toast("Todavía no conocemos el estante de este ejemplar.");return;}
+    located=known;const r=located[0];
     selectedSector=r?{lib:r.library,shelf:r.shelf,area:sectorAreas(r.sector)[0]}:null;closeDetail();navigate("bibliotecas");renderLibraries();
   }
   function selectedRecords(){return Object.entries(saved).map(([id,v])=>({...v,book:byId.get(id),record:recById.get(v.location)})).filter(x=>x.book&&x.record)}
@@ -162,7 +164,8 @@
     };
     const activeLibs=Object.keys(libraries).filter(lib=>highlightRecords.some(r=>r.library===lib));
     const jump=activeLibs.length?'<div class="map-jumps" aria-label="Ubicaciones resaltadas">'+activeLibs.map(lib=>'<button type="button" data-action="jump-cabinet" data-target="'+target.id+'-cabinet-'+lib+'">'+icon("pin")+'<span>'+libraryName(lib)+'<small>'+libraries[lib].room+'</small></span>'+icon("right")+'</button>').join("")+'</div>':"";
-    target.innerHTML=jump+'<div class="room-layout"><section class="room room-a"><h2>'+icon("home")+' Entre las dos habitaciones</h2>'+cabinet("A")+'</section><section class="room room-living"><h2>'+icon("home")+' Living</h2><div class="living-grid">'+cabinet("B")+cabinet("C")+'</div></section></div><div class="map-legend"><span><i class="legend-dot"></i> Ubicación buscada</span><span><i class="legend-dot blank"></i> Sector sin catalogar</span><span>Mapa esquemático: señala el sector, no el lomo exacto.</span></div>';
+    const unknown=highlightRecords.filter(r=>!hasLocation(r)).length;
+    target.innerHTML=(unknown?'<p class="selection-note">'+unknown+' '+plural(unknown,"ejemplar sin estante confirmado","ejemplares sin estante confirmado")+'.</p>':"")+jump+'<div class="room-layout"><section class="room room-a"><h2>'+icon("home")+' Entre las dos habitaciones</h2>'+cabinet("A")+'</section><section class="room room-living"><h2>'+icon("home")+' Living</h2><div class="living-grid">'+cabinet("B")+cabinet("C")+'</div></section></div><div class="map-legend"><span><i class="legend-dot"></i> Ubicación buscada</span><span><i class="legend-dot blank"></i> Sector sin catalogar</span><span>Mapa esquemático: señala el sector, no el lomo exacto.</span></div>';
   }
   function renderLibraries(){
     if(loading)return;
@@ -180,7 +183,7 @@
     $("#selection-intro").textContent=n+" "+plural(n,"libro","libros")+" para pedir · "+done+" "+plural(done,"encontrado","encontrados")+".";
     const groups={};
     picks.sort((a,b)=>compareLocation(a.record,b.record)).forEach(p=>{const l=p.record.library,s=p.record.shelf;(groups[l]??={});(groups[l][s]??=[]).push(p)});
-    const html='<div class="selection-summary"><h2>Libros que querés pedir</h2><div class="summary-actions"><button class="secondary-btn" data-action="copy-list">'+icon("copy")+'Copiar lista</button><button class="secondary-btn" data-action="print">'+icon("print")+'Imprimir</button></div></div>'+(family?.batch(picks)||"")+'<div id="selection-map"></div><div class="selection-groups">'+Object.entries(groups).map(([lib,shelves])=>'<section class="pick-group"><h3>'+libraryName(lib)+' <span class="room-inline">'+libraries[lib].room+'</span></h3>'+Object.entries(shelves).map(([shelf,ps])=>'<h4>Estante '+shelf+'</h4>'+ps.map(({book,record,done})=>'<div class="pick-row"><input type="checkbox" data-action="found" data-id="'+esc(book.id)+'" aria-label="Marcar '+esc(book.title)+' como encontrado" '+(done?"checked":"")+'><div class="'+(done?"done":"")+'"><button class="book-title" data-action="detail" data-id="'+esc(book.id)+'">'+esc(book.title)+'</button><p>'+esc(book.author)+' · '+esc(record.sector)+(record.confidence!=="Alta"?" · Por confirmar":"")+'</p><div class="book-meta">'+(family?.badges(book)||"")+'</div>'+(book.locations.length>1?'<label class="author">Elegir ejemplar: <select data-action="choose-copy" data-id="'+esc(book.id)+'">'+book.locations.map(r=>'<option value="'+esc(r.id)+'" '+(record.id===r.id?"selected":"")+'>'+esc(locationText(r))+'</option>').join("")+'</select></label>':"")+'</div><button class="remove" data-action="toggle" data-id="'+esc(book.id)+'">Quitar</button></div>').join("")).join("")+'</section>').join("")+'</div><p class="selection-note">Esta lista se guarda en este navegador y no reserva ejemplares.</p>';
+    const html='<div class="selection-summary"><h2>Libros que querés pedir</h2><div class="summary-actions"><button class="secondary-btn" data-action="copy-list">'+icon("copy")+'Copiar lista</button><button class="secondary-btn" data-action="print">'+icon("print")+'Imprimir</button></div></div>'+(family?.batch(picks)||"")+'<div id="selection-map"></div><div class="selection-groups">'+Object.entries(groups).map(([lib,shelves])=>'<section class="pick-group"><h3>'+libraryName(lib)+' <span class="room-inline">'+(libraries[lib]?.room||"")+'</span></h3>'+Object.entries(shelves).map(([shelf,ps])=>(lib==='P'?'':'<h4>Estante '+shelf+'</h4>')+ps.map(({book,record,done})=>'<div class="pick-row"><input type="checkbox" data-action="found" data-id="'+esc(book.id)+'" aria-label="Marcar '+esc(book.title)+' como encontrado" '+(done?"checked":"")+'><div class="'+(done?"done":"")+'"><button class="book-title" data-action="detail" data-id="'+esc(book.id)+'">'+esc(book.title)+'</button><p>'+esc(book.author)+' · '+esc(record.sector)+(record.confidence!=="Alta"?" · Por confirmar":"")+'</p><div class="book-meta">'+(family?.badges(book)||"")+'</div>'+(book.locations.length>1?'<label class="author">Elegir ejemplar: <select data-action="choose-copy" data-id="'+esc(book.id)+'">'+book.locations.map(r=>'<option value="'+esc(r.id)+'" '+(record.id===r.id?"selected":"")+'>'+esc(locationText(r))+'</option>').join("")+'</select></label>':"")+'</div><button class="remove" data-action="toggle" data-id="'+esc(book.id)+'">Quitar</button></div>').join("")).join("")+'</section>').join("")+'</div><p class="selection-note">Esta lista se guarda en este navegador y no reserva ejemplares.</p>';
     $("#selection-content").innerHTML=html;renderMap($("#selection-map"),picks.map(p=>p.record),false);
   }
   function route(){
@@ -221,9 +224,9 @@
   $("#filter-toggle").addEventListener("click",()=>{const button=$("#filter-toggle"),expanded=button.getAttribute("aria-expanded")==="true";button.setAttribute("aria-expanded",!expanded);$("#advanced-filters").classList.toggle("open",!expanded)});
   $("#grid-button").addEventListener("click",()=>{view="grid";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});$("#list-button").addEventListener("click",()=>{view="list";try{localStorage.setItem("rosita-view",view)}catch{}renderCatalog()});
   $("#close-detail").addEventListener("click",closeDetail);$("#detail-dialog").addEventListener("click",e=>{if(e.target===$("#detail-dialog"))closeDetail()});
-  Promise.all([fetch("data/catalogo.json?v=5").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=2").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/rosita.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions,rosita])=>{
+  Promise.all([fetch("data/catalogo.json?v=6").then(r=>{if(!r.ok)throw Error("No se pudo descargar el catálogo");return r.json()}),fetch("data/longitudes.json?v=4").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/descripciones.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({})),fetch("data/rosita.json?v=3").then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([data,lengths,descriptions,rosita])=>{
     lengthData=lengths.bands||{};descriptionData=descriptions.entries||{};rositaData=rosita||{};
-    records=data.records.filter(r=>r.id&&libraries[r.library]&&r.shelf>=1&&r.shelf<=libraries[r.library].total);
+    records=data.records.filter(r=>r.id&&((r.library==="P"&&r.shelf===0)||(hasLocation(r)&&r.shelf>=1&&r.shelf<=libraries[r.library].total)));
     groupRecords();
     const genres=[...new Set(books.map(b=>b.genre).filter(Boolean))].sort(cmp);$("#genre").innerHTML='<option value="">Todos los géneros</option>'+genres.map(g=>'<option value="'+esc(g)+'">'+esc(g)+'</option>').join("");
     const identified=books.filter(b=>b.confidence!=="Pendiente").length;$("#intro-stats").textContent=identified+" títulos identificados · 3 bibliotecas";
