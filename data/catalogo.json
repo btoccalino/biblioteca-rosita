@@ -8946,6 +8946,76 @@
       "confidence": "Alta",
       "copies": 1,
       "order": 26
+    },
+    {
+      "id": "P-027",
+      "title": "Los veinte poemas",
+      "author": "Pablo Neruda (por confirmar)",
+      "library": "P",
+      "shelf": 0,
+      "sector": "Ubicación por confirmar",
+      "category": "Literatura latinoamericana",
+      "genre": "Poesía",
+      "description": "El cuadernillo lleva el encabezado «Los veinte poemas». Es posible que reproduzca parte de Veinte poemas de amor y una canción desesperada, de Pablo Neruda, pero falta confirmar el autor y el contenido a partir de sus páginas interiores.",
+      "confidence": "Probable",
+      "copies": 1,
+      "order": 27
+    },
+    {
+      "id": "P-028",
+      "title": "Chocolate caliente para el alma",
+      "author": "Jack Canfield y Mark Victor Hansen",
+      "library": "P",
+      "shelf": 0,
+      "sector": "Ubicación por confirmar",
+      "category": "Desarrollo personal",
+      "genre": "Reflexión / autoayuda",
+      "description": "Colección de historias breves sobre desafíos, vínculos y experiencias de vida, pensadas para inspirar y alentar la reflexión. Puede leerse por episodios, sin seguir un orden fijo.",
+      "confidence": "Alta",
+      "copies": 1,
+      "order": 28
+    },
+    {
+      "id": "P-029",
+      "title": "Defensa propia",
+      "author": "Mario Benedetti",
+      "library": "P",
+      "shelf": 0,
+      "sector": "Ubicación por confirmar",
+      "category": "Literatura latinoamericana",
+      "genre": "Poesía",
+      "description": "Poemas y pequeñas piezas breves de la última etapa de Benedetti, en las que conviven la ironía, la memoria, el amor, el compromiso y las preguntas por el paso del tiempo. Una lectura que invita a detenerse en cada texto.",
+      "confidence": "Alta",
+      "copies": 1,
+      "order": 29
+    },
+    {
+      "id": "P-030",
+      "title": "El Aleph",
+      "author": "Jorge Luis Borges",
+      "library": "P",
+      "shelf": 0,
+      "sector": "Ubicación por confirmar",
+      "category": "Literatura latinoamericana",
+      "genre": "Narrativa / cuentos",
+      "description": "Relatos que exploran el infinito, los laberintos, la memoria, el tiempo y los límites del conocimiento. Borges mezcla situaciones cotidianas con enigmas filosóficos y mundos fantásticos para interrogar nuestra manera de entender la realidad.",
+      "confidence": "Alta",
+      "copies": 1,
+      "order": 30
+    },
+    {
+      "id": "P-031",
+      "title": "Cuentos de la selva",
+      "author": "Horacio Quiroga",
+      "library": "P",
+      "shelf": 0,
+      "sector": "Ubicación por confirmar",
+      "category": "Literatura latinoamericana",
+      "genre": "Narrativa / cuentos",
+      "description": "Animales y seres humanos protagonizan relatos ambientados en la selva misionera. Quiroga combina aventura, humor, ternura y peligro para acercarnos a la naturaleza y a la convivencia entre especies.",
+      "confidence": "Alta",
+      "copies": 1,
+      "order": 31
     }
   ]
 }

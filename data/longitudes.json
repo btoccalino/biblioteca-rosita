@@ -250,6 +250,9 @@
     "P-023": "long",
     "P-024": "long",
     "P-025": "short",
-    "P-026": "long"
+    "P-026": "long",
+    "P-029": "short",
+    "P-030": "medium",
+    "P-031": "short"
   }
 }

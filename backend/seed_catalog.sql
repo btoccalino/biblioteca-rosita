@@ -615,7 +615,10 @@ insert into public.rosita_books(id) values
 ('P-022'),
 ('P-023'),
 ('P-024'),
-('P-025')
+('P-025'),
+('P-027'),
+('P-029'),
+('P-030')
 on conflict (id) do nothing;
 insert into public.rosita_copies(record_id,copy_no,book_id) values
 ('A01-01-01',1,'A01-01-01'),
@@ -1113,6 +1116,7 @@ insert into public.rosita_copies(record_id,copy_no,book_id) values
 ('B04-02-27',1,'B04-02-27'),
 ('B04-02-28',1,'B04-02-28'),
 ('B04-02-23',1,'B04-02-23'),
+('P-028',1,'B04-02-23'),
 ('B04-02-25',1,'B04-02-25'),
 ('B04-02-26',1,'B04-02-26'),
 ('B04-03-01',1,'B04-03-01'),
@@ -1227,6 +1231,7 @@ insert into public.rosita_copies(record_id,copy_no,book_id) values
 ('P-006',1,'P-006'),
 ('P-007',1,'P-007'),
 ('P-009',1,'P-009'),
+('P-031',1,'P-009'),
 ('P-010',1,'P-010'),
 ('P-011',1,'P-011'),
 ('P-012',1,'P-012'),
@@ -1241,6 +1246,9 @@ insert into public.rosita_copies(record_id,copy_no,book_id) values
 ('P-022',1,'P-022'),
 ('P-023',1,'P-023'),
 ('P-024',1,'P-024'),
-('P-025',1,'P-025')
+('P-025',1,'P-025'),
+('P-027',1,'P-027'),
+('P-029',1,'P-029'),
+('P-030',1,'P-030')
 on conflict (record_id,copy_no) do nothing;
 commit;

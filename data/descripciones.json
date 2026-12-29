@@ -12,7 +12,8 @@
     "https://www.sbs.com.ar/colinas-negras-9875669109/p",
     "https://www.sbs.com.ar/sabor-a-ti-9506442101/p",
     "https://librotea.eldiario.es/libros/un-sueno-atrevido",
-    "https://www.estadisticaciudad.gob.ar/pergamo/documento.php?id=PERGAMO.10.8258&recno=8258&ui=10"
+    "https://www.estadisticaciudad.gob.ar/pergamo/documento.php?id=PERGAMO.10.8258&recno=8258&ui=10",
+    "https://www.visor-libros.com/products/defensa-propia"
   ],
   "entries": {
     "A01-01-01": {
@@ -2570,6 +2571,26 @@
     "P-026": {
       "type": "synopsis",
       "text": "El simbólogo Robert Langdon y una criptóloga investigan un crimen en el Louvre que los conduce por pistas artísticas, religiosas e históricas. Un thriller de acertijos y conspiraciones, no un tratado de historia religiosa."
+    },
+    "P-027": {
+      "type": "orientative",
+      "text": "El cuadernillo lleva el encabezado «Los veinte poemas». Es posible que reproduzca parte de Veinte poemas de amor y una canción desesperada, de Pablo Neruda, pero falta confirmar el autor y el contenido a partir de sus páginas interiores."
+    },
+    "P-028": {
+      "type": "synopsis",
+      "text": "Colección de historias breves sobre desafíos, vínculos y experiencias de vida, pensadas para inspirar y alentar la reflexión. Puede leerse por episodios, sin seguir un orden fijo."
+    },
+    "P-029": {
+      "type": "synopsis",
+      "text": "Poemas y pequeñas piezas breves de la última etapa de Benedetti, en las que conviven la ironía, la memoria, el amor, el compromiso y las preguntas por el paso del tiempo. Una lectura que invita a detenerse en cada texto."
+    },
+    "P-030": {
+      "type": "synopsis",
+      "text": "Relatos que exploran el infinito, los laberintos, la memoria, el tiempo y los límites del conocimiento. Borges mezcla situaciones cotidianas con enigmas filosóficos y mundos fantásticos para interrogar nuestra manera de entender la realidad."
+    },
+    "P-031": {
+      "type": "synopsis",
+      "text": "Animales y seres humanos protagonizan relatos ambientados en la selva misionera. Quiroga combina aventura, humor, ternura y peligro para acercarnos a la naturaleza y a la convivencia entre especies."
     }
   }
 }

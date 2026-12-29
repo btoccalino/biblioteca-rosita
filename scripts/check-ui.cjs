@@ -30,7 +30,7 @@ function makeEnv(mobile,privateEnabled=false){
 (async()=>{
  for(const mobile of [false,true]){
  const e=makeEnv(mobile),$=e.$;await new Promise(r=>setImmediate(r));await new Promise(r=>setImmediate(r));
- assert.match($("#result-count").textContent,/615 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
+ assert.match($("#result-count").textContent,/618 libros/);assert.equal($("#books").classes.has("list-view"),mobile);
  e.route("#catalogo");const scrollCount=e.scrolls.length;assert.equal(e.clickLogo(),true);assert.equal(e.scrolls.length,scrollCount+1);assert.equal(e.scrolls.at(-1).top,0);
  e.route("#bibliotecas");assert.equal(e.clickLogo(),true);assert.equal(e.location.hash,"catalogo");e.route("#catalogo");assert.equal($("#page-catalogo").hidden,false);assert.equal(e.scrolls.at(-1).top,0);
  e.input("#search","metamorfosis");assert.equal($("#result-count").textContent,"1 libro");assert.match($("#books").innerHTML,/Breve/);
@@ -55,6 +55,10 @@ function makeEnv(mobile,privateEnabled=false){
  e.click("toggle",{id:"P-025"});e.route("#seleccion");assert.match($("#selection-content").innerHTML,/Ubicación pendiente/);assert.match($("#selection-map").innerHTML,/1 ejemplar sin estante confirmado/);
  e.click("toggle",{id:"P-025"});e.route("#catalogo");e.change("#length","");e.input("#search","asesinato en el orient express");assert.equal($("#result-count").textContent,"1 libro");
  e.click("detail",{id:"C01-02-09"});assert.match($("#detail-content").innerHTML,/Biblioteca B/);assert.match($("#detail-content").innerHTML,/Ubicación pendiente de confirmar/);
+ e.route("#catalogo");e.input("#search","cuentos de la selva");assert.equal($("#result-count").textContent,"1 libro");
+ e.click("detail",{id:"P-009"});assert.equal(($("#detail-content").innerHTML.match(/Ubicación pendiente de confirmar/g)||[]).length,2);
+ e.input("#search","los veinte poemas");assert.equal($("#result-count").textContent,"1 libro");
+ e.click("detail",{id:"P-027"});assert.match($("#detail-content").innerHTML,/Identificación por confirmar/);
  e.route("#bibliotecas");
  e.click("locate-record",{id:"C01-01-01"});assert.match($("#shelf-results").innerHTML,/Biblioteca B · Living, lado izquierdo/);
  e.click("locate-record",{id:"B01-01-01"});assert.match($("#shelf-results").innerHTML,/Biblioteca C · Living, lado derecho/);
